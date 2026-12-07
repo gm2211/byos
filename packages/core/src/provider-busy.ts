@@ -178,8 +178,12 @@ export function providerErrorMessage(
       return provider.credential === 'subscription'
         ? `${name} sign-in expired. Sign in again in Settings.`
         : `${name} rejected the API key. Check it in Settings.`;
-    case status === 402 || status === 403:
-      return `Your ${name} plan doesn't allow this request.`;
+    case status === 402 || status === 403: {
+      // A 402/403 means many things (plan tier, no API credits, a token the provider no longer
+      // accepts), so the provider's own reason, when it gives one, is what the person needs.
+      const detail = informativeDetail(body);
+      return detail ? `${name} refused this request (${status}): ${clip(detail, 240)}` : `Your ${name} plan doesn't allow this request.`;
+    }
     case status === 429: {
       const signal = busySignal(headers, now);
       if (isRefusal429(body, signal)) {

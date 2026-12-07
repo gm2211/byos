@@ -173,6 +173,11 @@ public enum ProviderErrors {
                 ? "\(name) sign-in expired. Sign in again in Settings."
                 : "\(name) rejected the API key. Check it in Settings."
         case 402, 403:
+            // A 402/403 means many things (plan tier, no API credits, a token the provider no
+            // longer accepts), so the provider's own reason, when it gives one, is what to show.
+            if let detail = envelope(body).message?.trimmingCharacters(in: .whitespacesAndNewlines), isInformative(detail) {
+                return "\(name) refused this request (\(status)): \(clip(detail, 240))"
+            }
             return "Your \(name) plan doesn't allow this request."
         case 429:
             let signal = BusySignal(headers: headers, now: now)
