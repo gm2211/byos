@@ -15,3 +15,4 @@ export * from './request-pacer.js';
 export * from './model-names.js';
 export * from './repetition.js';
 export * from './link-health.js';
+export * from './sign-in-choice.js';

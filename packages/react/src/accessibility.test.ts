@@ -641,3 +641,55 @@ test('AiAccountSettings list layout: no tabs, status row with inline Reconnect, 
   assert.match(html, /role="switch"/);
   assert.ok(html.indexOf('Model rows') < html.indexOf('Remember on this browser') && html.indexOf('Switch AI') < html.indexOf('>Disconnect<'));
 });
+
+test('AiConnectPanel with a sign-in choice shows only the picked method and an Advanced menu', () => {
+  const chatgpt = { id: 'chatgpt', displayName: 'ChatGPT', signIn: [{ kind: 'device-code', handshakeViaSite: false }, { kind: 'pkce', handshakeViaSite: false }] };
+  const options = [
+    { key: 'code', label: 'Code (Codex)', detail: 'Enter a code on ChatGPT.' },
+    { key: 'official', label: 'OpenAI app sign-in', detail: 'Some workspaces refuse it.' },
+  ];
+  const service = (selected: string) => connectService({
+    provider: chatgpt,
+    pkce: { onStart: connectNoop, label: 'Use the OpenAI page' },
+    signInChoice: { options, selected, onSelect: connectNoop, layout: 'advanced' },
+  });
+  const code = connectPanel({ selectedId: 'chatgpt', services: [service('code')] });
+  assert.match(code, /byos-signin/);
+  assert.doesNotMatch(code, /Use the OpenAI page/);
+  assert.doesNotMatch(code, /byos-connect-or/);
+  assert.match(code, /<details class="byos-connect-section byos-connect-advanced"><summary[^>]*>Advanced<\/summary>/);
+  assert.match(code, /<label[^>]*for="([^"]+)"[^>]*><span>Sign-in method<\/span><select id="\1"/);
+  assert.match(code, /<option value="code" selected="">Code \(Codex\)<\/option>/);
+  assert.match(code, /Enter a code on ChatGPT\./);
+
+  const official = connectPanel({ selectedId: 'chatgpt', services: [service('official')] });
+  assert.match(official, /Use the OpenAI page/);
+  assert.doesNotMatch(official, /byos-signin-primary/);
+  assert.match(official, /Some workspaces refuse it\./);
+
+  // A choice that does not line up with provider.signIn is ignored: every method renders.
+  const mismatched = connectPanel({ selectedId: 'chatgpt', services: [connectService({ provider: chatgpt, pkce: { onStart: connectNoop, label: 'Use the OpenAI page' }, signInChoice: { options: options.slice(0, 1), selected: 'code', onSelect: connectNoop } })] });
+  assert.match(mismatched, /Use the OpenAI page/);
+  assert.doesNotMatch(mismatched, /byos-connect-advanced/);
+});
+
+test('AiConnectPanel sign-in choice defaults to a visible switch above the picked method', () => {
+  const chatgpt = { id: 'chatgpt', displayName: 'ChatGPT', signIn: [{ kind: 'device-code', handshakeViaSite: false }, { kind: 'pkce', handshakeViaSite: false }] };
+  const options = [
+    { key: 'code', label: 'Code (Codex)', detail: 'Enter a code on ChatGPT.' },
+    { key: 'official', label: 'OpenAI app sign-in', detail: 'Some workspaces refuse it.' },
+  ];
+  const html = connectPanel({ selectedId: 'chatgpt', services: [connectService({
+    provider: chatgpt,
+    pkce: { onStart: connectNoop, label: 'Use the OpenAI page' },
+    signInChoice: { options, selected: 'official', onSelect: connectNoop },
+  })] });
+  assert.match(html, /<fieldset class="byos-connect-section byos-connect-choice"[^>]*><legend[^>]*>Sign in with<\/legend>/);
+  assert.equal([...html.matchAll(/<input type="radio"/g)].length, 2);
+  assert.match(html, /<input type="radio"[^>]*checked=""[^>]*value="official"/);
+  assert.doesNotMatch(html, /checked=""[^>]*value="code"/);
+  assert.ok(html.indexOf('byos-connect-choice') < html.indexOf('Use the OpenAI page'));
+  assert.match(html, /Some workspaces refuse it\./);
+  assert.doesNotMatch(html, /byos-connect-advanced/);
+  assert.doesNotMatch(html, /byos-signin-primary/);
+});

@@ -123,4 +123,79 @@ final class ChatGPTOAuthTests: XCTestCase {
         XCTAssertNil(store.load())
         XCTAssertNil(registration.clientID())
     }
+
+    func testMicrosoftSignInGoesToTheSystemBrowser() {
+        XCTAssertTrue(ChatGPTOAuth.needsSystemBrowser(URL(string: "https://login.live.com/oauth20_authorize.srf?client_id=x")!))
+        XCTAssertTrue(ChatGPTOAuth.needsSystemBrowser(URL(string: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize")!))
+        XCTAssertTrue(ChatGPTOAuth.needsSystemBrowser(URL(string: "https://LOGIN.MICROSOFT.COM/consumers/")!))
+        XCTAssertFalse(ChatGPTOAuth.needsSystemBrowser(URL(string: "https://auth.openai.com/log-in")!))
+        XCTAssertFalse(ChatGPTOAuth.needsSystemBrowser(URL(string: "https://accounts.google.com/o/oauth2/auth")!))
+        XCTAssertFalse(ChatGPTOAuth.needsSystemBrowser(URL(string: "https://login.live.com.evil.example/")!))
+        XCTAssertFalse(ChatGPTOAuth.needsSystemBrowser(URL(string: "msauth://login.live.com/")!))
+    }
+
+    func testAnInAppWebViewCatchesOnlyTheRedirectBack() {
+        let redirect = ChatGPTOAuth.redirectURI(port: 1455)
+        let caught = ChatGPTOAuth.callback(in: URL(string: "http://127.0.0.1:1455/auth/callback?code=c1&state=s")!, redirectURI: redirect)
+        XCTAssertEqual(caught?.queryItems?.first { $0.name == "code" }?.value, "c1")
+        // WebKit's HTTPS upgrade can rewrite the redirect; it is still the redirect back.
+        XCTAssertEqual(ChatGPTOAuth.callback(in: URL(string: "https://127.0.0.1:1455/auth/callback?code=c2&state=s")!, redirectURI: redirect)?
+            .queryItems?.first { $0.name == "code" }?.value, "c2")
+        XCTAssertNotNil(ChatGPTOAuth.callback(in: URL(string: "http://localhost:1455/auth/callback?code=c1")!, redirectURI: redirect))
+        XCTAssertNil(ChatGPTOAuth.callback(in: URL(string: "https://evil.example:1455/auth/callback?code=c1")!, redirectURI: redirect))
+        XCTAssertNil(ChatGPTOAuth.callback(in: URL(string: "skim://127.0.0.1:1455/auth/callback?code=c1")!, redirectURI: redirect))
+        XCTAssertNil(ChatGPTOAuth.callback(in: URL(string: "http://127.0.0.1:54321/auth/callback?code=c1")!, redirectURI: redirect))
+        XCTAssertNil(ChatGPTOAuth.callback(in: URL(string: "http://127.0.0.1:1455/callback?code=c1")!, redirectURI: redirect))
+        XCTAssertNil(ChatGPTOAuth.callback(in: URL(string: "https://auth.openai.com/auth/callback?code=c1")!, redirectURI: redirect))
+
+        let delivered = Box()
+        let page = ChatGPTSignInPage(url: URL(string: "https://auth.openai.com/x")!, redirectURI: redirect) { delivered.value = $0 }
+        XCTAssertFalse(page.catchCallback(URL(string: "https://auth.openai.com/log-in")!))
+        XCTAssertNil(delivered.value)
+        XCTAssertTrue(page.catchCallback(URL(string: "http://127.0.0.1:1455/auth/callback?code=c1&state=s")!))
+        XCTAssertEqual(delivered.value?.path, "/auth/callback")
+    }
+
+    func testARejectedCodeKeepsTheIssuedClientForTheNextTry() async throws {
+        let server = XAIOAuthTests.AuthServer([.json(400, #"{"error":"invalid_grant"}"#)])
+        let registration = MemoryChatGPTRegistrationStore()
+        let chatgpt = ChatGPTSignIn(appName: "Test App", store: MemoryTokenStore(), registration: registration, send: server.send)
+        do {
+            try await chatgpt.finish(callback: Self.callback("code=c1&state=state-1&client_id=client-9"), attempt: Self.attempt())
+            XCTFail("expected a rejected sign-in")
+        } catch let error as ChatGPTOAuthError {
+            XCTAssertEqual(error, .server("ChatGPT didn't accept that sign-in (invalid_grant). Sign in again."))
+        }
+        XCTAssertEqual(registration.clientID(), "client-9", "OpenAI: start again reusing the issued client id")
+    }
+
+    func testAReusedClientIDThatIsRefusedRegistersAfreshNextTime() async throws {
+        let server = XAIOAuthTests.AuthServer([.json(400, #"{"error":"invalid_grant","error_description":"Invalid authorization code"}"#)])
+        let registration = MemoryChatGPTRegistrationStore(clientID: "client-9")
+        let chatgpt = ChatGPTSignIn(appName: "Test App", store: MemoryTokenStore(), registration: registration, send: server.send)
+        do {
+            try await chatgpt.finish(callback: Self.callback("code=c1&state=state-1"), attempt: Self.attempt(savedClientID: "client-9"))
+            XCTFail("expected a rejected sign-in")
+        } catch let error as ChatGPTOAuthError {
+            XCTAssertEqual(error, .server("ChatGPT didn't accept that sign-in (invalid_grant: Invalid authorization code). Sign in again."))
+        }
+        XCTAssertNil(registration.clientID(), "a saved id that was refused is not reused again")
+    }
+
+    func testAnUnknownClientOnSignInForgetsTheRegistration() async throws {
+        let server = XAIOAuthTests.AuthServer([.json(401, #"{"error":"invalid_client"}"#)])
+        let registration = MemoryChatGPTRegistrationStore(clientID: "client-9")
+        let chatgpt = ChatGPTSignIn(appName: "Test App", store: MemoryTokenStore(), registration: registration, send: server.send)
+        do {
+            try await chatgpt.finish(callback: Self.callback("code=c1&state=state-1"), attempt: Self.attempt(savedClientID: "client-9"))
+            XCTFail("expected a reset")
+        } catch let error as ChatGPTOAuthError {
+            XCTAssertEqual(error, .server("Your ChatGPT connection was reset. Sign in again."))
+        }
+        XCTAssertNil(registration.clientID())
+    }
+}
+
+private final class Box: @unchecked Sendable {
+    var value: URLComponents?
 }

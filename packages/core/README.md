@@ -17,6 +17,10 @@ sites can reuse them. Design: https://claude.ai/artifact/1sXmN1AvVjp7jVRefdCShW
   vectors that other implementations (Swift, Rust, Python) can check themselves against. Live xAI
   behavior is unverified; the endpoints are undocumented and can change.
 - `ByosProvider` types: the contract each provider adapter implements.
+- Sign-in method pick (`SignInChoiceOption`, `resolveSignInChoice`, `createSignInChoiceStore`): when a
+  provider offers several ways to the same subscription (ChatGPT's code and official sign-ins), the
+  person picks one with a visible switch (or under Advanced) and the host remembers it per provider. Pass it to `AiConnectPanel`
+  as `signInChoice`.
 - Credential mode (`CredentialMode`: `subscription-and-api-key`, `subscription`, `api-key`):
   `providersForCredentialMode`, `signInMethodsFor`, `allowsSignInMethod`, `credentialKind`,
   `parseCredentialMode` and the request guard `assertCredentialAllowed` (`CredentialModeError`). Pass
@@ -45,8 +49,10 @@ sites can reuse them. Design: https://claude.ai/artifact/1sXmN1AvVjp7jVRefdCShW
 (`sendRetryingWhenBusy`, `BusyCooldowns`, `ProviderErrors.message`, `decideBusy`), the same request
   shaping (`ClaudeRequest.body`, `ChatGPTResponses.body`, `ChatGPTResponses.Stream`, `RequestPacer`), `ModelNames.friendly` and `RepetitionTrim.trim`, `LinkHealth`, `LinkProbe.handshakeRTT` and
   `OfflineFallback.run`, the Grok,
-  Claude and ChatGPT plan sign-ins (`XAISignIn`, `ClaudeSignIn`, `ChatGPTSignIn` and their pure
-  `XAIOAuth`, `ClaudeOAuth`, `ChatGPTOAuth` halves) and token stores (`KeychainTokenStore`,
+  Claude and ChatGPT sign-ins (`XAISignIn`, `ClaudeSignIn`, `ChatGPTSignIn`, the ChatGPT code
+  sign-in `CodexSignIn` with its Codex backend request helpers, and their pure `XAIOAuth`,
+  `ClaudeOAuth`, `ChatGPTOAuth`, `CodexOAuth` halves), the sign-in method pick
+  (`SignInChoiceOption`, `SignInChoiceStore`, `ChatGPTSignInChoices`) and token stores (`KeychainTokenStore`,
   `MemoryTokenStore`), tested against the same
   vectors (`swift test --package-path packages/core/swift`).
 

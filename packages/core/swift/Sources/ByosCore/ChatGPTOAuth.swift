@@ -5,6 +5,9 @@ import CryptoKit
 #if canImport(Network)
 import Network
 #endif
+#if canImport(os)
+import os
+#endif
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -36,6 +39,43 @@ public enum ChatGPTOAuth {
     ]
 
     public static func redirectURI(port: UInt16) -> String { "http://127.0.0.1:\(port)\(callbackPath)" }
+
+    /// The callback, when `url` is the redirect back to `redirectURI`: an in-app web view checks every
+    /// navigation with this and keeps the plain-HTTP loopback page from ever loading (Safari stops on
+    /// "This Connection Is Not Secure" before it). `state` is still checked when the sign-in finishes.
+    ///
+    /// The scheme is not compared: WebKit's HTTPS upgrade can hand the web view the redirect as
+    /// `https://127.0.0.1:1455/...`, which then fails to load (the listener speaks plain HTTP) and the
+    /// sign-in never heard of it. Any loopback name for the same port and path counts too.
+    public static func callback(in url: URL, redirectURI: String) -> URLComponents? {
+        guard let target = URLComponents(string: redirectURI),
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              isLoopback(components.host), isLoopback(target.host),
+              components.port == target.port,
+              components.path == target.path else { return nil }
+        return components
+    }
+
+    /// Sign-in pages an in-app web view can't finish, which go to the system browser instead.
+    /// Microsoft's sign-in asks for approval in the Authenticator app or for a passkey: a web view
+    /// can't use passkeys for another site's domain, and its page lost track of the approval when
+    /// the reader came back from Authenticator (Giulio, 0.1.222, 2026-12-05: "Still issues with
+    /// completing login via microsoft authenticator").
+    public static let systemBrowserHosts: Set<String> = [
+        "login.live.com", "account.live.com", "login.microsoftonline.com", "login.microsoft.com", "login.windows.net",
+    ]
+
+    public static func needsSystemBrowser(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
+              let host = url.host?.lowercased() else { return false }
+        return systemBrowserHosts.contains(host)
+    }
+
+    private static func isLoopback(_ host: String?) -> Bool {
+        guard let host = host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]")) else { return false }
+        return host == "127.0.0.1" || host == "localhost" || host == "::1"
+    }
 
     /// A started sign-in: the page to open and what the callback is checked against.
     public struct Attempt: Equatable, Sendable {
@@ -163,6 +203,27 @@ public enum ChatGPTOAuth {
     }
 
     /// What a failed token request means.
+    /// " (invalid_grant: <description>)" from a token error body, or "" when it has neither.
+    static func tokenErrorDetail(_ body: Any?) -> String {
+        let object = body as? [String: Any]
+        let parts = [object?["error"] as? String, object?["error_description"] as? String]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .map { String($0.prefix(160)) }
+        return parts.isEmpty ? "" : " (\(parts.joined(separator: ": ")))"
+    }
+
+    /// The token endpoint's refusal, for Console and device logs (never the code or tokens).
+    static func logTokenError(status: Int, body: Any?, reusedClientID: Bool) {
+        let detail = tokenErrorDetail(body)
+        #if canImport(os)
+        Logger(subsystem: "byos", category: "chatgpt-oauth")
+            .error("Token exchange refused: HTTP \(status, privacy: .public)\(detail, privacy: .public); reused client id: \(reusedClientID, privacy: .public)")
+        #else
+        print("byos chatgpt-oauth: token exchange refused: HTTP \(status)\(detail); reused client id: \(reusedClientID)")
+        #endif
+    }
+
     public static func classifyTokenError(status: Int, body: Any?) -> ChatGPTOAuthError {
         let object = body as? [String: Any]
         let error = object?["error"] as? String ?? ""
@@ -171,6 +232,27 @@ public enum ChatGPTOAuth {
         let detail = (object?["error_description"] as? String).flatMap { ProviderErrors.isInformative($0) ? String($0.prefix(200)) : nil }
             ?? (error.isEmpty ? "HTTP \(status)" : error)
         return .server("ChatGPT sign-in failed: \(detail)")
+    }
+}
+
+/// The sign-in page to show, and where its redirect back lands.
+public struct ChatGPTSignInPage: Sendable {
+    public let url: URL
+    public let redirectURI: String
+    let deliver: @Sendable (URLComponents) -> Void
+
+    public init(url: URL, redirectURI: String, deliver: @escaping @Sendable (URLComponents) -> Void) {
+        self.url = url
+        self.redirectURI = redirectURI
+        self.deliver = deliver
+    }
+
+    /// Hands over the redirect back when `url` is it, and says so; the caller then cancels the load.
+    @discardableResult
+    public func catchCallback(_ url: URL) -> Bool {
+        guard let components = ChatGPTOAuth.callback(in: url, redirectURI: redirectURI) else { return false }
+        deliver(components)
+        return true
     }
 }
 
@@ -310,11 +392,25 @@ public struct ChatGPTSignIn: Sendable {
         let status = XAISignIn.status(response)
         let body = XAISignIn.json(data)
         guard (200..<300).contains(status) else {
+            ChatGPTOAuth.logTokenError(status: status, body: body, reusedClientID: attempt.savedClientID != nil)
             let error = ChatGPTOAuth.classifyTokenError(status: status, body: body)
-            if error == .invalidClient || error == .rejected {
+            if error == .invalidClient {
                 // The saved registration is gone; the next sign-in registers again.
                 registration.forgetClientID()
                 throw ChatGPTOAuthError.server("Your ChatGPT connection was reset. Sign in again.")
+            }
+            if error == .rejected {
+                // OpenAI: discard the code and start a fresh authorization reusing the issued client
+                // id. A first registration keeps its new id for that. But a sign-in that already
+                // reused a saved id and was still refused registers afresh next time, so a saved id
+                // OpenAI keeps refusing can't fail every sign-in (Giulio, 0.1.226, 2026-12-05: "ChatGPT
+                // didn't accept that sign-in" after signing in; desktop hit invalid_grant 2026-10-15).
+                if attempt.savedClientID == nil {
+                    registration.saveClientID(clientID)
+                } else {
+                    registration.forgetClientID()
+                }
+                throw ChatGPTOAuthError.server("ChatGPT didn't accept that sign-in\(ChatGPTOAuth.tokenErrorDetail(body)). Sign in again.")
             }
             throw error
         }
@@ -332,6 +428,14 @@ public struct ChatGPTSignIn: Sendable {
     /// browser sheet keeps the app in front and the listener up), and finishes on the redirect.
     @discardableResult
     public func signIn(timeout: TimeInterval = 600, present: @escaping @MainActor @Sendable (URL) -> Void) async throws -> OAuthTokens {
+        try await signIn(timeout: timeout, presentPage: { page in present(page.url) })
+    }
+
+    /// The same sign-in for an app that shows the page in its own web view: the web view hands the
+    /// redirect to `page.catchCallback` before loading it, and the loopback listener stays up for a
+    /// browser that loads it instead.
+    @discardableResult
+    public func signIn(timeout: TimeInterval = 600, presentPage: @escaping @MainActor @Sendable (ChatGPTSignInPage) -> Void) async throws -> OAuthTokens {
         var listener: LoopbackCallbackListener?
         for port in ChatGPTOAuth.callbackPorts {
             if let started = try? await LoopbackCallbackListener.start(port: port, path: ChatGPTOAuth.callbackPath) {
@@ -342,7 +446,7 @@ public struct ChatGPTSignIn: Sendable {
         guard let listener else { throw ChatGPTOAuthError.portsBusy }
         defer { listener.stop() }
         let attempt = begin(port: listener.port)
-        await present(attempt.authorizeURL)
+        await presentPage(ChatGPTSignInPage(url: attempt.authorizeURL, redirectURI: attempt.redirectURI) { listener.deliver($0) })
         let callback = try await listener.waitForCallback(timeout: timeout)
         return try await finish(callback: callback, attempt: attempt)
     }
@@ -407,7 +511,9 @@ public struct ChatGPTSignIn: Sendable {
 final class LoopbackCallbackListener: @unchecked Sendable {
     let port: UInt16
     private let path: String
-    private let listener: NWListener
+    /// Replaced when iOS takes the socket back while the app is in the background.
+    private var listener: NWListener
+    private var stopped = false
     private let queue = DispatchQueue(label: "byos.chatgpt-callback")
     private var waiter: CheckedContinuation<URLComponents, Error>?
     private var result: Result<URLComponents, Error>?
@@ -418,19 +524,30 @@ final class LoopbackCallbackListener: @unchecked Sendable {
         self.listener = listener
     }
 
-    static func start(port: UInt16, path: String) async throws -> LoopbackCallbackListener {
+    private static func parameters(port: UInt16) -> NWParameters {
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!)
-        let listener = try NWListener(using: parameters)
+        parameters.allowLocalEndpointReuse = true
+        return parameters
+    }
+
+    static func start(port: UInt16, path: String) async throws -> LoopbackCallbackListener {
+        let listener = try NWListener(using: parameters(port: port))
         let callback = LoopbackCallbackListener(port: port, path: path, listener: listener)
         listener.newConnectionHandler = { [weak callback] connection in callback?.handle(connection) }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             let once = ResumeOnce()
-            listener.stateUpdateHandler = { state in
+            listener.stateUpdateHandler = { [weak callback] state in
                 switch state {
                 case .ready:
                     once.run { continuation.resume() }
                 case .failed(let error), .waiting(let error):
+                    if once.done {
+                        // It was up: the system took the socket back (on iOS, while the reader was
+                        // in Microsoft Authenticator). Listen again for the redirect still to come.
+                        callback?.relisten(after: 0.3)
+                        return
+                    }
                     once.run {
                         listener.cancel()
                         continuation.resume(throwing: error)
@@ -444,6 +561,28 @@ final class LoopbackCallbackListener: @unchecked Sendable {
             listener.start(queue: callback.queue)
         }
         return callback
+    }
+
+    /// Opens a fresh socket on the same port until the sign-in finishes. Runs on `queue`.
+    private func relisten(after delay: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, !self.stopped, self.result == nil else { return }
+            self.listener.stateUpdateHandler = nil
+            self.listener.cancel()
+            guard let fresh = try? NWListener(using: Self.parameters(port: self.port)) else {
+                self.relisten(after: 1)
+                return
+            }
+            fresh.newConnectionHandler = { [weak self] connection in self?.handle(connection) }
+            fresh.stateUpdateHandler = { [weak self] state in
+                switch state {
+                case .failed, .waiting: self?.relisten(after: 1)
+                default: break
+                }
+            }
+            self.listener = fresh
+            fresh.start(queue: self.queue)
+        }
     }
 
     func waitForCallback(timeout: TimeInterval) async throws -> URLComponents {
@@ -463,7 +602,19 @@ final class LoopbackCallbackListener: @unchecked Sendable {
         }
     }
 
-    func stop() { listener.cancel() }
+    func stop() {
+        queue.async {
+            self.stopped = true
+            self.listener.stateUpdateHandler = nil
+            self.listener.cancel()
+        }
+    }
+
+    /// A callback caught before it reached the port, by an in-app web view.
+    func deliver(_ components: URLComponents) {
+        guard components.path == path else { return }
+        finish(.success(components))
+    }
 
     private func finish(_ outcome: Result<URLComponents, Error>) {
         queue.async {
@@ -509,7 +660,7 @@ final class LoopbackCallbackListener: @unchecked Sendable {
 
 /// Runs its body once; the listener's state handler runs on one queue, so no lock is needed.
 private final class ResumeOnce: @unchecked Sendable {
-    private var done = false
+    private(set) var done = false
     func run(_ body: () -> Void) {
         guard !done else { return }
         done = true

@@ -441,6 +441,28 @@ const provider = chatgpt(options);
 const offerCode = chatgptCodeSignInAvailable(options);
 ```
 
+### Let the person pick the sign-in method
+
+OpenAI could withdraw either path, so keep both and let the person pick (Giulio, 2026-12-08). Pass `signInChoice` to the `AiConnectPanel` service with `CHATGPT_SIGN_IN_CHOICES` (same order as `chatgpt().signIn`): the Account tab then shows a "Sign in with" switch (Code (Codex) / OpenAI app sign-in) above only the picked method. Start a new person on `CHATGPT_DEFAULT_SIGN_IN_CHOICE` (the official sign-in, OpenAI's supported path). The switch stays in plain sight because some workspaces and plans refuse the official sign-in on OpenAI's page without sending the person back. `layout: 'advanced'` folds the menu under Advanced instead, for a host whose default rarely fails. Keep the pick with `createSignInChoiceStore`; it holds a key, never a credential.
+
+```ts
+import { createSignInChoiceStore } from '@byos/core';
+import { CHATGPT_DEFAULT_SIGN_IN_CHOICE, CHATGPT_SIGN_IN_CHOICES } from '@byos/codex';
+
+const choices = createSignInChoiceStore({ prefix: 'my-app-sign-in:' });
+const service = {
+  provider,
+  // ...deviceCode, pasteCode, signedIn, modelSettings
+  signInChoice: {
+    options: CHATGPT_SIGN_IN_CHOICES,
+    selected: choices.read('chatgpt', CHATGPT_SIGN_IN_CHOICES, CHATGPT_DEFAULT_SIGN_IN_CHOICE),
+    onSelect: key => { choices.write('chatgpt', CHATGPT_SIGN_IN_CHOICES, key); rerender(); },
+  },
+};
+```
+
+iOS and macOS apps get the same pick from ByosCore: `ChatGPTSignInChoices.all` and `.defaultKey`, `SignInChoiceStore` (UserDefaults), `CodexSignIn` for the code path and `ChatGPTSignIn` for the official one. `CodexSignIn` talks to `auth.openai.com` and the Codex backend directly from the app (no relay: a native app owns its TLS); build requests with `CodexOAuth.responsesRequest` and `CodexOAuth.modelsRequest`, read the stream with `ChatGPTResponses.Stream`. Tests are synthetic.
+
 Both paths save into the same vault slot. `listModels` and `stream` decode the saved credential and route it to the adapter that made it (`chatgptCredentialPath`), so a person connected by either path keeps working when the host flips the relay gate. Disclose that the code path reuses the Codex client's sign-in and that the relay carries only ciphertext. A live sign-in through the code path worked on tracked.cc on 2026-11-21; tests remain synthetic.
 
 ## ChatGPT plan sign-in in the browser
