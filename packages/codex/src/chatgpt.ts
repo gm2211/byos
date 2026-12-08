@@ -25,13 +25,20 @@ export function chatgptCredentialPath(token: string | null | undefined): 'offici
 
 /**
  * The two ways in, in `chatgpt().signIn` order, for `AiConnectService.signInChoice` and
- * `createSignInChoiceStore`. Code first: it is the default. Either can be withdrawn by OpenAI,
- * so hosts keep both and let the person pick under Advanced (Giulio, 2026-12-08).
+ * `createSignInChoiceStore`. Either can be withdrawn by OpenAI, so hosts keep both and show a
+ * visible switch (Giulio, 2026-12-08). Start on `CHATGPT_DEFAULT_SIGN_IN_CHOICE`.
  */
 export const CHATGPT_SIGN_IN_CHOICES: readonly SignInChoiceOption[] = [
   { key: 'code', label: 'Code (Codex)', detail: "Enter a code on ChatGPT's page, as the Codex app does. Works on most Plus and Pro plans." },
   { key: 'official', label: 'OpenAI app sign-in', detail: "OpenAI's Sign in with ChatGPT for apps. Some ChatGPT workspaces and plans don't allow it." },
 ];
+
+/**
+ * The official sign-in is where a new person starts: it is OpenAI's supported path. Some workspaces
+ * and plans refuse it on OpenAI's page without sending the person back, so keep the switch to the
+ * code sign-in in plain sight (layout `switch`).
+ */
+export const CHATGPT_DEFAULT_SIGN_IN_CHOICE = 'official';
 
 export function chatgpt(options: ChatGptProviderOptions): ByosProvider {
   const byCode = codex(options.code);

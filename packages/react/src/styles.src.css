@@ -261,6 +261,13 @@
 .byos-connect-notice { padding: 10px 12px; border-left: 3px solid $warning; border-radius: 0 $radius $radius 0; background: $warning-soft; color: $text; font-size: 12px; line-height: 1.5; }
 .byos-connect-or { display: flex; align-items: center; gap: 10px; margin: 0; color: $faint; font: 500 11px/1 $font-mono; letter-spacing: .08em; text-transform: uppercase; }
 .byos-connect-or::before, .byos-connect-or::after { content: ''; flex: 1; height: 1px; background: $line; }
+.byos-connect-choice { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.byos-connect-choice-label { padding: 0; color: $muted; font: 600 12px/1.3 $font; }
+.byos-connect-choice-track { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 999px; background: $surface-raised; }
+.byos-connect-choice-option { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 10px; border-radius: 999px; color: $muted; font: 500 14px/1.2 $font; text-align: center; cursor: pointer; }
+.byos-connect-choice-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.byos-connect-choice-option:focus-within { outline: 2px solid $accent; outline-offset: 1px; }
+.byos-connect-choice-on { background: $surface; color: $text; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
 .byos-connect-advanced { border-top: 1px solid $line; padding-top: 10px; }
 .byos-connect-advanced-summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: $text; font: 500 14px/1.3 $font; }
 .byos-connect-advanced-body { display: flex; flex-direction: column; gap: 6px; }

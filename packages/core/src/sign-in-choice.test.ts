@@ -21,9 +21,12 @@ test('the first option is the default and an unknown saved key falls back to it'
   assert.equal(resolveSignInChoice(options, null), 'code');
   assert.equal(resolveSignInChoice(options, 'gone'), 'code');
   assert.equal(resolveSignInChoice(options, 'official'), 'official');
+  assert.equal(resolveSignInChoice(options, null, 'official'), 'official');
+  assert.equal(resolveSignInChoice(options, 'code', 'official'), 'code');
+  assert.equal(resolveSignInChoice(options, null, 'gone'), 'code');
 });
 
-test('the store keeps one pick per provider and clears it when the default is picked', () => {
+test('the store keeps one pick per provider, even when it equals the default', () => {
   const local = new MemoryStorage();
   const store = createSignInChoiceStore({ prefix: 'demo-sign-in:', storage: { local } });
   assert.equal(store.read('chatgpt', options), 'code');
@@ -32,7 +35,9 @@ test('the store keeps one pick per provider and clears it when the default is pi
   assert.equal(store.read('chatgpt', options), 'official');
   assert.equal(store.read('other', options), 'code');
   store.write('chatgpt', options, 'code');
-  assert.equal(local.getItem('demo-sign-in:chatgpt'), null);
+  assert.equal(local.getItem('demo-sign-in:chatgpt'), 'code');
+  assert.equal(store.read('chatgpt', options, 'official'), 'code');
+  assert.equal(store.read('fresh', options, 'official'), 'official');
   assert.throws(() => store.write('chatgpt', options, 'nope'), TypeError);
 });
 

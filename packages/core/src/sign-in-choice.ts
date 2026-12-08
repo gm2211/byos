@@ -3,8 +3,8 @@ import { requireStoragePrefix, resolveStorage, safeGet, safeRemove, safeSet, typ
 /**
  * Picking one sign-in method when a provider offers several ways to reach the same subscription
  * (ChatGPT: the Codex device-code sign-in or OpenAI's official Sign in with ChatGPT). Either can be
- * withdrawn by the provider, so the person keeps both and picks under Advanced; the panel then shows
- * only the picked one. Keys are stable strings the host names, so the store outlives a reordering.
+ * withdrawn by the provider, so the person keeps both and picks one; the panel then shows only the
+ * picked one, under a visible switch or an Advanced fold. Keys are stable strings the host names, so the store outlives a reordering.
  */
 export type SignInChoiceOption = {
   /** Stable key, also what the store saves: `[a-z0-9][a-z0-9_-]{0,63}`. */
@@ -29,16 +29,17 @@ export function assertSignInChoiceOptions(options: readonly SignInChoiceOption[]
   }
 }
 
-/** `saved` when it names an option, else the first option's key (the default). */
-export function resolveSignInChoice(options: readonly SignInChoiceOption[], saved: string | null | undefined): string {
+/** `saved` when it names an option, else `defaultKey` when it names one, else the first option's key. */
+export function resolveSignInChoice(options: readonly SignInChoiceOption[], saved: string | null | undefined, defaultKey?: string): string {
   assertSignInChoiceOptions(options);
-  return options.some(option => option.key === saved) ? saved as string : options[0]!.key;
+  if (options.some(option => option.key === saved)) return saved as string;
+  return options.some(option => option.key === defaultKey) ? defaultKey as string : options[0]!.key;
 }
 
 export type SignInChoiceStore = {
-  /** The picked key for `providerId`, or the first option's when nothing valid is saved. */
-  read: (providerId: string, options: readonly SignInChoiceOption[]) => string;
-  /** Saves `key`; an unknown key is refused. Picking the default clears the saved value. */
+  /** The picked key for `providerId`, or the default (`defaultKey`, else the first option) when nothing valid is saved. */
+  read: (providerId: string, options: readonly SignInChoiceOption[], defaultKey?: string) => string;
+  /** Saves `key`; an unknown key is refused. The pick is kept even when it equals the default, so a later default change doesn't move the person. */
   write: (providerId: string, options: readonly SignInChoiceOption[], key: string) => void;
   clear: (providerId: string) => void;
 };
@@ -48,12 +49,11 @@ export function createSignInChoiceStore(options: { prefix: string; storage?: Byo
   const prefix = requireStoragePrefix(options.prefix);
   const storage = () => resolveStorage(options.storage).local;
   return {
-    read: (providerId, choices) => resolveSignInChoice(choices, safeGet(storage(), prefix + providerId)),
+    read: (providerId, choices, defaultKey) => resolveSignInChoice(choices, safeGet(storage(), prefix + providerId), defaultKey),
     write: (providerId, choices, key) => {
       assertSignInChoiceOptions(choices);
       if (!choices.some(option => option.key === key)) throw new TypeError(`Unknown sign-in choice: ${key}`);
-      if (key === choices[0]!.key) safeRemove(storage(), prefix + providerId);
-      else safeSet(storage(), prefix + providerId, key);
+      safeSet(storage(), prefix + providerId, key);
     },
     clear: providerId => safeRemove(storage(), prefix + providerId),
   };

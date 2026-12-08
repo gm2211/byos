@@ -19,7 +19,7 @@ sites can reuse them. Design: https://claude.ai/artifact/1sXmN1AvVjp7jVRefdCShW
 - `ByosProvider` types: the contract each provider adapter implements.
 - Sign-in method pick (`SignInChoiceOption`, `resolveSignInChoice`, `createSignInChoiceStore`): when a
   provider offers several ways to the same subscription (ChatGPT's code and official sign-ins), the
-  person picks one under Advanced and the host remembers it per provider. Pass it to `AiConnectPanel`
+  person picks one with a visible switch (or under Advanced) and the host remembers it per provider. Pass it to `AiConnectPanel`
   as `signInChoice`.
 - Credential mode (`CredentialMode`: `subscription-and-api-key`, `subscription`, `api-key`):
   `providersForCredentialMode`, `signInMethodsFor`, `allowsSignInMethod`, `credentialKind`,

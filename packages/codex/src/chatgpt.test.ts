@@ -2,7 +2,7 @@
 // Synthetic tokens and responses only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHATGPT_SIGN_IN_CHOICES, chatgpt, chatgptCodeSignInAvailable, chatgptCredentialPath, encodeChatGptPlanCredential, encodeCodexCredential } from '../dist/index.js';
+import { CHATGPT_DEFAULT_SIGN_IN_CHOICE, CHATGPT_SIGN_IN_CHOICES, chatgpt, chatgptCodeSignInAvailable, chatgptCredentialPath, encodeChatGptPlanCredential, encodeCodexCredential } from '../dist/index.js';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const far = Date.now() + 3_600_000;
@@ -48,4 +48,5 @@ test('the sign-in choices line up with chatgpt().signIn, code first', () => {
   const { provider } = setup(true);
   assert.deepEqual(CHATGPT_SIGN_IN_CHOICES.map(choice => choice.key), ['code', 'official']);
   assert.equal(CHATGPT_SIGN_IN_CHOICES.length, provider.signIn.length);
+  assert.equal(CHATGPT_DEFAULT_SIGN_IN_CHOICE, 'official');
 });

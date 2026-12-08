@@ -132,18 +132,21 @@ final class CodexOAuthTests: XCTestCase {
         XCTAssertTrue(CodexOAuth.errorMessage(status: 429, data: Data(#"{"error":{"type":"usage_limit_reached"}}"#.utf8)).contains("Codex limit"))
     }
 
-    func testSignInChoiceDefaultsToCodeAndRemembersThePick() {
-        XCTAssertEqual(ChatGPTSignInChoices.all.map(\.key), ["code", "official"])
-        XCTAssertEqual(SignInChoiceOption.resolve(ChatGPTSignInChoices.all, saved: nil), "code")
-        XCTAssertEqual(SignInChoiceOption.resolve(ChatGPTSignInChoices.all, saved: "gone"), "code")
+    func testSignInChoiceDefaultsToOfficialAndRemembersThePick() {
+        let all = ChatGPTSignInChoices.all
+        XCTAssertEqual(all.map(\.key), ["code", "official"])
+        XCTAssertEqual(ChatGPTSignInChoices.defaultKey, "official")
+        XCTAssertEqual(SignInChoiceOption.resolve(all, saved: nil), "code")
+        XCTAssertEqual(SignInChoiceOption.resolve(all, saved: nil, defaultKey: "official"), "official")
+        XCTAssertEqual(SignInChoiceOption.resolve(all, saved: "gone", defaultKey: "official"), "official")
         let defaults = UserDefaults(suiteName: "byos-sign-in-choice-tests")!
         defaults.removePersistentDomain(forName: "byos-sign-in-choice-tests")
         let store = SignInChoiceStore(prefix: "demo-sign-in:", defaults: defaults)
-        XCTAssertEqual(store.read("chatgpt", options: ChatGPTSignInChoices.all), "code")
-        store.write("chatgpt", options: ChatGPTSignInChoices.all, key: "official")
-        XCTAssertEqual(defaults.string(forKey: "demo-sign-in:chatgpt"), "official")
-        XCTAssertEqual(store.read("chatgpt", options: ChatGPTSignInChoices.all), "official")
-        store.write("chatgpt", options: ChatGPTSignInChoices.all, key: "code")
-        XCTAssertNil(defaults.string(forKey: "demo-sign-in:chatgpt"))
+        XCTAssertEqual(store.read("chatgpt", options: all, defaultKey: ChatGPTSignInChoices.defaultKey), "official")
+        store.write("chatgpt", options: all, key: "code")
+        XCTAssertEqual(defaults.string(forKey: "demo-sign-in:chatgpt"), "code")
+        XCTAssertEqual(store.read("chatgpt", options: all, defaultKey: ChatGPTSignInChoices.defaultKey), "code")
+        store.write("chatgpt", options: all, key: "nope")
+        XCTAssertEqual(defaults.string(forKey: "demo-sign-in:chatgpt"), "code")
     }
 }

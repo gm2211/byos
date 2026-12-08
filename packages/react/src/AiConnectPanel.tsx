@@ -64,7 +64,8 @@ export type AiConnectService = {
   modelSettings: ReactNode;
   /**
    * Pick one sign-in method instead of listing them all: `options[i]` names `provider.signIn[i]`
-   * (same order and length). Only the picked method renders; an Advanced fold holds the menu.
+   * (same order and length). Only the picked method renders, under a visible switch (`layout`
+   * `switch`, the default) or with the menu folded under Advanced (`advanced`).
    * Keep the pick with `createSignInChoiceStore`. Ignored unless it lines up with `provider.signIn`.
    */
   signInChoice?: AiConnectSignInChoice;
@@ -74,6 +75,8 @@ export type AiConnectSignInChoice = {
   options: readonly SignInChoiceOption[];
   selected: string;
   onSelect: (key: string) => void;
+  /** `switch` (default): a segmented switch above the method, for a default that can fail silently. */
+  layout?: 'switch' | 'advanced';
 };
 
 export type AiConnectPanelStrings = {
@@ -97,6 +100,7 @@ export type AiConnectPanelStrings = {
   signInWith: (name: string) => string;
   advanced: string;
   signInMethod: string;
+  signInWithLabel: string;
   apiKeyLabel: string;
   tokenLabel: string;
   connect: string;
@@ -130,6 +134,7 @@ export const defaultAiConnectPanelStrings: AiConnectPanelStrings = {
   signInWith: name => `Sign in with ${name}`,
   advanced: 'Advanced',
   signInMethod: 'Sign-in method',
+  signInWithLabel: 'Sign in with',
   apiKeyLabel: 'API key',
   tokenLabel: 'Token',
   connect: 'Connect',
@@ -244,8 +249,9 @@ function AccountTab({ service, strings }: { service: AiConnectService; strings: 
   const remember = service.remember;
   return <div className="byos-connect-account">
     {service.notice != null && <div className="byos-connect-notice">{service.notice}</div>}
+    {choice && choice.choice.layout !== 'advanced' && <SignInChoiceSwitch choice={choice.choice} strings={strings}/>}
     {sections}
-    {choice && <SignInChoiceFold choice={choice.choice} strings={strings}/>}
+    {choice && choice.choice.layout === 'advanced' && <SignInChoiceFold choice={choice.choice} strings={strings}/>}
     {remember && !hasDeviceCode && sections.length > 0 && <div className="byos-connect-section">
       <label className="byos-connect-remember-check"><input type="checkbox" checked={remember.checked} onChange={event => remember.onChange(event.target.checked)}/><span>{strings.rememberLabel}</span></label>
       {remember.error && <p className="byos-connect-error" role="alert">{remember.error}</p>}
@@ -259,6 +265,23 @@ export function signInChoiceFor(service: Pick<AiConnectService, 'provider' | 'si
   if (!choice || choice.options.length < 2 || choice.options.length !== service.provider.signIn.length) return undefined;
   const found = choice.options.findIndex(option => option.key === choice.selected);
   return { choice, index: found < 0 ? 0 : found };
+}
+
+/** A segmented switch: one radio per method, the picked one's sentence below. */
+function SignInChoiceSwitch(props: { choice: AiConnectSignInChoice; strings: AiConnectPanelStrings }) {
+  const { choice, strings } = props;
+  const id = useId();
+  const picked = choice.options.find(option => option.key === choice.selected) ?? choice.options[0]!;
+  return <fieldset className="byos-connect-section byos-connect-choice" aria-describedby={picked.detail ? `${id}-detail` : undefined}>
+    <legend className="byos-connect-choice-label">{strings.signInWithLabel}</legend>
+    <div className="byos-connect-choice-track">
+      {choice.options.map(option => <label key={option.key} className={`byos-connect-choice-option${option.key === picked.key ? ' byos-connect-choice-on' : ''}`}>
+        <input type="radio" name={`${id}-method`} value={option.key} checked={option.key === picked.key} onChange={() => choice.onSelect(option.key)}/>
+        <span>{option.label}</span>
+      </label>)}
+    </div>
+    {picked.detail && <p className="byos-note" id={`${id}-detail`}>{picked.detail}</p>}
+  </fieldset>;
 }
 
 function SignInChoiceFold(props: { choice: AiConnectSignInChoice; strings: AiConnectPanelStrings }) {
