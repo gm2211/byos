@@ -7,7 +7,7 @@
  * 2026-11-21 after it worked on tracked.cc; OpenAI could still turn off the Codex client's sign-in
  * for third parties, which is why the official path stays one click away.
  */
-import type { ByosProvider, SignInMethod } from '@byos/core';
+import type { ByosProvider, SignInChoiceOption, SignInMethod } from '@byos/core';
 import { chatgptPlan, decodeChatGptPlanCredential, type ChatGptPlanProviderOptions } from './plan.js';
 import { codex, type CodexProviderOptions } from './provider.js';
 
@@ -22,6 +22,16 @@ export type ChatGptProviderOptions = {
 export function chatgptCredentialPath(token: string | null | undefined): 'official' | 'code' {
   return decodeChatGptPlanCredential(token) ? 'official' : 'code';
 }
+
+/**
+ * The two ways in, in `chatgpt().signIn` order, for `AiConnectService.signInChoice` and
+ * `createSignInChoiceStore`. Code first: it is the default. Either can be withdrawn by OpenAI,
+ * so hosts keep both and let the person pick under Advanced (Giulio, 2026-12-08).
+ */
+export const CHATGPT_SIGN_IN_CHOICES: readonly SignInChoiceOption[] = [
+  { key: 'code', label: 'Code (Codex)', detail: "Enter a code on ChatGPT's page, as the Codex app does. Works on most Plus and Pro plans." },
+  { key: 'official', label: 'OpenAI app sign-in', detail: "OpenAI's Sign in with ChatGPT for apps. Some ChatGPT workspaces and plans don't allow it." },
+];
 
 export function chatgpt(options: ChatGptProviderOptions): ByosProvider {
   const byCode = codex(options.code);

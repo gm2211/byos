@@ -2,7 +2,7 @@
 // Synthetic tokens and responses only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chatgpt, chatgptCodeSignInAvailable, chatgptCredentialPath, encodeChatGptPlanCredential, encodeCodexCredential } from '../dist/index.js';
+import { CHATGPT_SIGN_IN_CHOICES, chatgpt, chatgptCodeSignInAvailable, chatgptCredentialPath, encodeChatGptPlanCredential, encodeCodexCredential } from '../dist/index.js';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const far = Date.now() + 3_600_000;
@@ -42,4 +42,10 @@ test('chatgpt sends each credential to the adapter that made it', async () => {
   assert.ok(hits[0]?.startsWith('official '), hits.join('\n'));
   assert.ok(hits.at(-1)?.startsWith('code '), hits.join('\n'));
   assert.ok(!hits.some(h => h.startsWith('official ') && h.includes('chatgpt.com')));
+});
+
+test('the sign-in choices line up with chatgpt().signIn, code first', () => {
+  const { provider } = setup(true);
+  assert.deepEqual(CHATGPT_SIGN_IN_CHOICES.map(choice => choice.key), ['code', 'official']);
+  assert.equal(CHATGPT_SIGN_IN_CHOICES.length, provider.signIn.length);
 });

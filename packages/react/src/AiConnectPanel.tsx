@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
-import { DEFAULT_CREDENTIAL_MODE, providersForCredentialMode, type ByosProvider, type CredentialMode, type SignInMethod } from '@byos/core';
+import { DEFAULT_CREDENTIAL_MODE, providersForCredentialMode, type ByosProvider, type CredentialMode, type SignInChoiceOption, type SignInMethod } from '@byos/core';
 import { AiAccountSettings } from './AiAccountSettings.js';
 import { AiProviderPicker } from './AiProviderPicker.js';
 import { DeviceCodeSignIn, type DeviceCodeSignInProps } from './DeviceCodeSignIn.js';
@@ -62,6 +62,18 @@ export type AiConnectService = {
   /** Provider mark for the header avatar; defaults to the display name's first letter. */
   icon?: ReactNode;
   modelSettings: ReactNode;
+  /**
+   * Pick one sign-in method instead of listing them all: `options[i]` names `provider.signIn[i]`
+   * (same order and length). Only the picked method renders; an Advanced fold holds the menu.
+   * Keep the pick with `createSignInChoiceStore`. Ignored unless it lines up with `provider.signIn`.
+   */
+  signInChoice?: AiConnectSignInChoice;
+};
+
+export type AiConnectSignInChoice = {
+  options: readonly SignInChoiceOption[];
+  selected: string;
+  onSelect: (key: string) => void;
 };
 
 export type AiConnectPanelStrings = {
@@ -83,6 +95,8 @@ export type AiConnectPanelStrings = {
   openAccountTab: string;
   or: string;
   signInWith: (name: string) => string;
+  advanced: string;
+  signInMethod: string;
   apiKeyLabel: string;
   tokenLabel: string;
   connect: string;
@@ -114,6 +128,8 @@ export const defaultAiConnectPanelStrings: AiConnectPanelStrings = {
   openAccountTab: 'Account',
   or: 'or',
   signInWith: name => `Sign in with ${name}`,
+  advanced: 'Advanced',
+  signInMethod: 'Sign-in method',
   apiKeyLabel: 'API key',
   tokenLabel: 'Token',
   connect: 'Connect',
@@ -194,7 +210,9 @@ function AccountTab({ service, strings }: { service: AiConnectService; strings: 
     </div>;
   }
   const sections: ReactNode[] = [];
+  const choice = signInChoiceFor(service);
   service.provider.signIn.forEach((method, index) => {
+    if (choice && index !== choice.index) return;
     const key = `${method.kind}-${index}`;
     let node: ReactNode = null;
     if (method.kind === 'device-code' && service.deviceCode) {
@@ -227,11 +245,38 @@ function AccountTab({ service, strings }: { service: AiConnectService; strings: 
   return <div className="byos-connect-account">
     {service.notice != null && <div className="byos-connect-notice">{service.notice}</div>}
     {sections}
+    {choice && <SignInChoiceFold choice={choice.choice} strings={strings}/>}
     {remember && !hasDeviceCode && sections.length > 0 && <div className="byos-connect-section">
       <label className="byos-connect-remember-check"><input type="checkbox" checked={remember.checked} onChange={event => remember.onChange(event.target.checked)}/><span>{strings.rememberLabel}</span></label>
       {remember.error && <p className="byos-connect-error" role="alert">{remember.error}</p>}
     </div>}
   </div>;
+}
+
+/** The choice and the picked method's index, when `signInChoice` lines up with `provider.signIn`. */
+export function signInChoiceFor(service: Pick<AiConnectService, 'provider' | 'signInChoice'>): { choice: AiConnectSignInChoice; index: number } | undefined {
+  const choice = service.signInChoice;
+  if (!choice || choice.options.length < 2 || choice.options.length !== service.provider.signIn.length) return undefined;
+  const found = choice.options.findIndex(option => option.key === choice.selected);
+  return { choice, index: found < 0 ? 0 : found };
+}
+
+function SignInChoiceFold(props: { choice: AiConnectSignInChoice; strings: AiConnectPanelStrings }) {
+  const { choice, strings } = props;
+  const id = useId();
+  const picked = choice.options.find(option => option.key === choice.selected) ?? choice.options[0]!;
+  return <details className="byos-connect-section byos-connect-advanced">
+    <summary className="byos-connect-advanced-summary">{strings.advanced}</summary>
+    <div className="byos-connect-advanced-body">
+      <label className="byos-connect-advanced-row" htmlFor={`${id}-method`}>
+        <span>{strings.signInMethod}</span>
+        <select id={`${id}-method`} className="byos-connect-advanced-select" value={picked.key} aria-describedby={picked.detail ? `${id}-detail` : undefined} onChange={event => choice.onSelect(event.target.value)}>
+          {choice.options.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+        </select>
+      </label>
+      {picked.detail && <p className="byos-note" id={`${id}-detail`}>{picked.detail}</p>}
+    </div>
+  </details>;
 }
 
 function noop() { /* connected is always false here; sign-out lives in the signed-in view */ }
