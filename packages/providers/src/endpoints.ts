@@ -21,7 +21,24 @@ export type CloudEndpoint = {
   webSearch: WebSearchMechanism;
   /** Who answers, for busy retries and error sentences ("Grok is busy right now"). */
   busy?: BusyProvider;
+  /**
+   * How requests reach `baseUrl`: `fetch` by default, or a host transport such as the browser-TLS
+   * `grok-api` tunnel (`createCodexTlsFetch`) for a host that answers no browser origin.
+   */
+  fetch?: EndpointFetch;
 };
+
+export type EndpointFetch = (input: string, init: RequestInit) => Promise<Response>;
+
+/** The Grok CLI's endpoint: the one place xAI honours a SuperGrok/X Premium+ sign-in. api.x.ai
+ * bills the account's API credits instead and answers a plan sign-in without them 403
+ * ("personal-team-blocked:spending-limit"). It sends no CORS allow-origin, so browsers reach it
+ * through the browser-TLS `grok-api` relay destination. */
+export const XAI_PLAN_BASE_URL = 'https://cli-chat-proxy.grok.com/v1';
+
+/** Sends through the endpoint's own transport when it has one. */
+export const endpointFetch = (endpoint: CloudEndpoint): EndpointFetch =>
+  endpoint.fetch ?? ((input, init) => fetch(input, init));
 
 export type DirectProviderId = 'openrouter' | 'xai' | 'groq' | 'huggingface';
 

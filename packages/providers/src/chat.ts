@@ -1,5 +1,5 @@
 import { ProviderBusyError, providerErrorMessage, sendRetryingWhenBusy, type BusyProvider, type ChatEvent, type ChatRequest } from '@byos/core';
-import type { CloudEndpoint } from './endpoints.js';
+import { endpointFetch, type CloudEndpoint } from './endpoints.js';
 import { iterateSseEvents } from './sse.js';
 import { sourcesFromAnnotations } from './xai-responses.js';
 
@@ -105,7 +105,7 @@ const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(
  * `url_citation` annotations become `source` events.
  */
 export async function* streamChatCompletions(endpoint: CloudEndpoint, request: ChatRequest): AsyncGenerator<ChatEvent> {
-  const response = await sendProviderRequest(() => fetch(`${endpoint.baseUrl}/chat/completions`, {
+  const response = await sendProviderRequest(() => endpointFetch(endpoint)(`${endpoint.baseUrl}/chat/completions`, {
     method: 'POST',
     signal: request.signal,
     redirect: 'error',

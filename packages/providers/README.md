@@ -60,6 +60,14 @@ If the refusal is steady for an account, retries cannot help: pass `subscription
 run inside the page's own TLS to api.anthropic.com, with no browser Origin and without the
 `anthropic-dangerous-direct-browser-access` header; the host relays ciphertext only. API keys still use `fetch`.
 
+Grok plan sign-ins (`grok({ subscription })`) have the same problem from the other side: api.x.ai bills an account's
+API credits and answers a SuperGrok/X Premium+ token without them 403 (`personal-team-blocked:spending-limit`, "You
+have run out of credits or need a Grok subscription"). xAI honours the plan only on the Grok CLI's endpoint,
+`XAI_PLAN_BASE_URL` (`https://cli-chat-proxy.grok.com/v1`), which sends no CORS allow-origin. Pass
+`subscription.apiFetch`, a `createCodexTlsFetch` whose relay enables the `grok-api` destination (Node/native: plain
+`fetch`), and a plan sign-in's model list and chat go there, chat over `/responses` as the Grok CLI does. Without
+`apiFetch` plan sign-ins keep api.x.ai; API keys always do. Not live-verified: synthetic tests fix the request shapes.
+
 The browser sign-in asks only for `user:inference` (`CLAUDE_BROWSER_OAUTH_SCOPE`), as Motive's working browser sign-in
 does. A token that also carried `user:profile` was refused from a page on every retry (tracked, 2026-11-20), while the
 same account worked in Motive. Native clients (`@byos/claude-local`) keep `CLAUDE_OAUTH_SCOPE`. Not live-verified:
