@@ -5,7 +5,9 @@
  * single Grok (xAI) token refresh, POST https://auth.x.ai/oauth2/token (relay opt-in `xai-auth`),
  * and the single Claude token exchange/refresh, POST https://platform.claude.com/v1/oauth/token
  * (relay opt-in `claude-auth`), and Claude plan inference, POST https://api.anthropic.com/v1/messages and
- * GET /v1/models (relay opt-in `claude-api`).
+ * GET /v1/models (relay opt-in `claude-api`), and Grok plan inference, POST
+ * https://cli-chat-proxy.grok.com/v1/responses or /v1/chat/completions, GET /v1/models and
+ * GET /v1/responses/{id} (relay opt-in `grok-api`).
  *
  * Extracted from Motive's web/src/codex-tls-transport.ts with behavior unchanged; the site supplies
  * the engine loader, its session, the relay path and header, and its client label.
@@ -32,7 +34,7 @@ export class CodexTransportError extends Error {
  * refresh grants (POST https://platform.claude.com/v1/oauth/token) stay inside browser TLS; the
  * relay sees ciphertext only.
  */
-export type CodexDestination = 'auth' | 'responses' | 'xai-auth' | 'claude-auth' | 'claude-api';
+export type CodexDestination = 'auth' | 'responses' | 'xai-auth' | 'claude-auth' | 'claude-api' | 'grok-api';
 
 export function validateCodexRequest(input: string | URL, init: RequestInit = {}): { url: URL; destination: CodexDestination; method: string } {
   let url: URL;
@@ -52,8 +54,14 @@ export function validateCodexRequest(input: string | URL, init: RequestInit = {}
   const claudeModels = url.hostname === 'api.anthropic.com' && method === 'GET' && url.pathname === '/v1/models'
     && /^\?limit=\d{1,4}(&after_id=[A-Za-z0-9._-]{1,128})?$/.test(url.search);
   const claudeApi = claudeMessages || claudeModels;
-  if ((!auth && !response && !catalog && !xai && !claude && !claudeApi) || (init.redirect && init.redirect !== 'error')) throw new CodexTransportError('Unsupported Codex endpoint.');
-  return { url, destination: claudeApi ? 'claude-api' : claude ? 'claude-auth' : xai ? 'xai-auth' : auth ? 'auth' : 'responses', method };
+  // Grok plan inference (relay opt-in `grok-api`): xAI honours a SuperGrok sign-in only on the Grok
+  // CLI's endpoint, which sends no CORS allow-origin, so the page reaches it inside its own TLS.
+  const grokHost = url.hostname === 'cli-chat-proxy.grok.com' && !url.search;
+  const grokApi = grokHost && (
+    (method === 'POST' && (url.pathname === '/v1/responses' || url.pathname === '/v1/chat/completions'))
+    || (method === 'GET' && (url.pathname === '/v1/models' || /^\/v1\/responses\/[A-Za-z0-9_-]{1,200}$/.test(url.pathname))));
+  if ((!auth && !response && !catalog && !xai && !claude && !claudeApi && !grokApi) || (init.redirect && init.redirect !== 'error')) throw new CodexTransportError('Unsupported Codex endpoint.');
+  return { url, destination: grokApi ? 'grok-api' : claudeApi ? 'claude-api' : claude ? 'claude-auth' : xai ? 'xai-auth' : auth ? 'auth' : 'responses', method };
 }
 
 
@@ -159,6 +167,8 @@ export function createCodexTlsFetch(options: CodexTlsFetchOptions) {
         ? ['content-type', 'accept']
         : destination === 'claude-api'
           ? ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta']
+          : destination === 'grok-api'
+            ? ['authorization', 'content-type', 'accept']
           : ['authorization', 'content-type', 'accept', 'chatgpt-account-id', 'originator', 'openai-beta'];
       if (!allowed.includes(name)) {
         throw new CodexTransportError('Unsupported Codex request header.');
@@ -167,7 +177,7 @@ export function createCodexTlsFetch(options: CodexTlsFetchOptions) {
     headers.set('Host', url.hostname);
     headers.set('Connection', 'close');
     headers.set('Accept-Encoding', 'identity');
-    if (destination === 'xai-auth' || destination === 'claude-auth' || destination === 'claude-api') {
+    if (destination === 'xai-auth' || destination === 'claude-auth' || destination === 'claude-api' || destination === 'grok-api') {
       // Not a Codex request: no Codex protocol identity, only the plain client label.
       headers.set('User-Agent', options.clientLabel);
     } else {

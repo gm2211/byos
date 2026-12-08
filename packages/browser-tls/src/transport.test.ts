@@ -398,3 +398,33 @@ test('claude-api request uses its relay route, keeps the token inside TLS and se
   controller.abort();
   await assert.rejects(pending, { name: 'AbortError' });
 });
+
+test('grok-api allows only Responses, chat completions and the model list on the Grok CLI endpoint', () => {
+  const base = 'https://cli-chat-proxy.grok.com/v1';
+  assert.equal(validateCodexRequest(`${base}/responses`, { method: 'POST' }).destination, 'grok-api');
+  assert.equal(validateCodexRequest(`${base}/chat/completions`, { method: 'POST' }).destination, 'grok-api');
+  assert.equal(validateCodexRequest(`${base}/models`, { method: 'GET' }).destination, 'grok-api');
+  assert.equal(validateCodexRequest(`${base}/responses/resp_123-abc`, { method: 'GET' }).destination, 'grok-api');
+  for (const [url, init] of [
+    [`${base}/responses`, { method: 'GET' }],
+    [`${base}/responses?x=1`, { method: 'POST' }],
+    [`${base}/responses/resp_1`, { method: 'DELETE' }],
+    [`${base}/files`, { method: 'GET' }],
+    [`${base}/models`, { method: 'POST' }],
+    ['https://evil.cli-chat-proxy.grok.com/v1/responses', { method: 'POST' }],
+    ['https://cli-chat-proxy.grok.com:8443/v1/responses', { method: 'POST' }],
+    ['https://api.x.ai/v1/responses', { method: 'POST' }],
+    [`${base}/responses`, { method: 'POST', redirect: 'follow' }],
+  ] as Array<[string, RequestInit]>) {
+    assert.throws(() => validateCodexRequest(url, init), /Unsupported Codex endpoint/, `${init.method} ${url}`);
+  }
+});
+
+test('grok-api allows only authorization, content-type and accept', async t => {
+  const state = prepare(t);
+  const transport = createCodexTlsFetch(state.options);
+  for (const headers of [{ Originator: 'codex_cli_rs' }, { Origin: 'https://app.example' }, { Cookie: 'a=b' }, { 'x-api-key': marker }]) {
+    await assert.rejects(transport('https://cli-chat-proxy.grok.com/v1/responses', { method: 'POST', headers, body: '{}' }), /Unsupported Codex request header/);
+  }
+  assert.equal(state.requestCount(), 0);
+});

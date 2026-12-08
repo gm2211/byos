@@ -77,7 +77,7 @@
 import type { ChatEvent, ChatRequest } from '@byos/core';
 import { ProviderRequestError, redactProviderSecrets, sendProviderRequest } from './chat.js';
 import { iterateSseEvents } from './sse.js';
-import type { CloudEndpoint } from './endpoints.js';
+import { endpointFetch, type CloudEndpoint } from './endpoints.js';
 
 /** A citation Grok reported for its answer, normalized to the `{title, url}` pair every source
  * consumer in this app already speaks. */
@@ -272,11 +272,11 @@ export function xaiSearchStep(item: unknown): { query?: string; url?: string } |
   return { ...(query ? { query } : {}), ...(url ? { url } : {}) };
 }
 
-function* finalEvents(payload: unknown, endpoint: CloudEndpoint, seen: Set<string>): Generator<ChatEvent> {
+function* finalEvents(payload: unknown, endpoint: CloudEndpoint, seen: Set<string>, streamed = false): Generator<ChatEvent> {
   const result = parseXaiResponsesPayload(payload);
   if (result.errorMessage) throw new ProviderRequestError(redactProviderSecrets(result.errorMessage, [endpoint.apiKey]), 200);
   for (const source of result.sources) if (!seen.has(source.url)) { seen.add(source.url); yield { type: 'source', source }; }
-  if (result.text) yield { type: 'text', text: result.text };
+  if (result.text && !streamed) yield { type: 'text', text: result.text };
   if (result.usage) yield { type: 'usage', inputTokens: result.usage.prompt_tokens, outputTokens: result.usage.completion_tokens };
 }
 
@@ -304,7 +304,7 @@ async function recoverStoredResponse(endpoint: CloudEndpoint, id: string, signal
     signal?.throwIfAborted();
     let payload: { status?: unknown } | undefined;
     try {
-      const response = await fetch(`${xaiResponsesUrl(endpoint)}/${id}`, {
+      const response = await endpointFetch(endpoint)(`${xaiResponsesUrl(endpoint)}/${id}`, {
         signal, redirect: 'error', headers: { Authorization: `Bearer ${endpoint.apiKey}`, ...endpoint.headers },
       });
       if (!response.ok) return undefined;
@@ -334,7 +334,17 @@ async function recoverStoredResponse(endpoint: CloudEndpoint, id: string, signal
  * response is read back with GET /v1/responses/{id}.
  */
 export async function* streamXaiWebSearch(endpoint: CloudEndpoint, request: ChatRequest): AsyncGenerator<ChatEvent> {
-  const response = await sendProviderRequest(() => fetch(xaiResponsesUrl(endpoint), {
+  yield* streamXaiResponses(endpoint, request, true);
+}
+
+/**
+ * A streamed `/responses` call, with the `web_search` tool when `search` is set. Without search this
+ * is how a Grok plan sign-in chats: the Grok CLI's endpoint (XAI_PLAN_BASE_URL) speaks Responses.
+ * `response.output_text.delta` text is passed on as it arrives; when none arrives, the answer comes
+ * from the completed response object as before, so an undocumented delta shape can't empty a reply.
+ */
+export async function* streamXaiResponses(endpoint: CloudEndpoint, request: ChatRequest, search: boolean): AsyncGenerator<ChatEvent> {
+  const response = await sendProviderRequest(() => endpointFetch(endpoint)(xaiResponsesUrl(endpoint), {
     method: 'POST',
     signal: request.signal,
     redirect: 'error',
@@ -343,8 +353,8 @@ export async function* streamXaiWebSearch(endpoint: CloudEndpoint, request: Chat
       model: request.model,
       instructions: request.messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n'),
       input: request.messages.filter(m => m.role !== 'system').map(({ role, content }) => ({ role, content })),
-      tools: [{ type: 'web_search' }],
-      include: ['no_inline_citations'],
+      ...(search ? { tools: [{ type: 'web_search' }], include: ['no_inline_citations'] } : {}),
+      ...(request.effort ? { reasoning: { effort: request.effort } } : {}),
       stream: true,
     }),
   }), { provider: endpoint.busy, lane: request.lane, signal: request.signal, secrets: [endpoint.apiKey] });
@@ -361,6 +371,7 @@ export async function* streamXaiWebSearch(endpoint: CloudEndpoint, request: Chat
   }
   const reader = response.body.getReader();
   const steps = new Map<string, string>();
+  let streamed = false;
   let responseId: string | undefined;
   let completed: unknown;
   try {
@@ -373,6 +384,11 @@ export async function* streamXaiWebSearch(endpoint: CloudEndpoint, request: Chat
       if (data.type === 'error' || data.type === 'response.failed') {
         const text = xaiResponsesErrorText(data) ?? xaiResponsesErrorText(data.response);
         throw new ProviderRequestError(text ? redactProviderSecrets(text, [endpoint.apiKey]) : 'Grok stopped with an error.', 200);
+      }
+      if (data.type === 'response.output_text.delta' && typeof (data as { delta?: unknown }).delta === 'string') {
+        const delta = (data as { delta: string }).delta;
+        if (delta) { streamed = true; yield { type: 'text', text: delta }; }
+        continue;
       }
       if (data.type === 'response.output_item.added' || data.type === 'response.output_item.done') {
         const step = xaiSearchStep(data.item);
@@ -387,15 +403,16 @@ export async function* streamXaiWebSearch(endpoint: CloudEndpoint, request: Chat
       if (data.type === 'response.completed' || data.type === 'response.incomplete') { completed = data.response; break; }
     }
   } catch (error) {
-    if (request.signal?.aborted || error instanceof ProviderRequestError || !responseId) throw error;
+    // A stored response can be read back only when it was stored and no text has gone out yet.
+    if (request.signal?.aborted || error instanceof ProviderRequestError || !responseId || !search || streamed) throw error;
     completed = await recoverStoredResponse(endpoint, responseId, request.signal);
     if (!completed) throw error;
   } finally {
     await reader.cancel().catch(() => undefined);
     try { reader.releaseLock(); } catch { /* A pending read releases it when settled. */ }
   }
-  if (!completed && responseId) completed = await recoverStoredResponse(endpoint, responseId, request.signal);
-  if (!completed) throw new ProviderRequestError('Grok ended the search without an answer. Try again.', 200);
-  yield* finalEvents(completed, endpoint, seen);
+  if (!completed && responseId && search && !streamed) completed = await recoverStoredResponse(endpoint, responseId, request.signal);
+  if (!completed) throw new ProviderRequestError(search ? 'Grok ended the search without an answer. Try again.' : "Grok's answer was cut off. Try again.", 200);
+  yield* finalEvents(completed, endpoint, seen, streamed);
   yield { type: 'done' };
 }

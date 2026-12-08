@@ -1,5 +1,5 @@
 import { friendlyModelName } from '@byos/core';
-import type { CloudEndpoint } from './endpoints.js';
+import { endpointFetch, type CloudEndpoint } from './endpoints.js';
 import { PROVIDER_BASE_URLS } from './endpoints.js';
 import { ProviderRequestError, safeProviderErrorText } from './chat.js';
 
@@ -158,7 +158,7 @@ function newestFirst<T extends { id: string; created?: unknown }>(models: T[]): 
  * tuned against OpenRouter's own model-name conventions (e.g. "sonar-pro").
  */
 export async function listModelsForEndpoint(endpoint: CloudEndpoint, signal?: AbortSignal): Promise<OpenRouterModel[]> {
-  const response = await fetch(`${endpoint.baseUrl}/models`, { signal, redirect: 'error', headers: { Authorization: `Bearer ${endpoint.apiKey}`, ...endpoint.headers } });
+  const response = await endpointFetch(endpoint)(`${endpoint.baseUrl}/models`, { signal, redirect: 'error', headers: { Authorization: `Bearer ${endpoint.apiKey}`, ...endpoint.headers } });
   const payload = await response.json().catch(() => ({})) as {
     data?: Array<{ id?: string; name?: string; created?: unknown }>;
     error?: { message?: string };

@@ -520,3 +520,56 @@ test('Claude plan calls go through the host tunnel when given one; API keys stay
   assert.equal((direct[0].init?.headers as Record<string, string>)['anthropic-dangerous-direct-browser-access'], 'true');
   assert.equal(tunnelled.length, 2);
 });
+
+test('Grok plan calls go to the Grok CLI endpoint through the host tunnel; API keys stay on api.x.ai', async () => {
+  const { encodeGrokCredential } = await import('../dist/index.js');
+  const token = encodeGrokCredential({ accessToken: 'xai-plan-access', refreshToken: 'r', expiresAt: Date.now() + 3_600_000 });
+  const tunnelled: Array<{ url: string; init: RequestInit }> = [];
+  const provider = grok({ subscription: {
+    tokenFetch: async () => new Response('{}', { status: 500 }),
+    readCredential: () => token,
+    saveCredential: () => undefined,
+    apiFetch: async (url, init) => {
+      tunnelled.push({ url, init });
+      return url.endsWith('/models')
+        ? new Response(JSON.stringify({ data: [{ id: 'grok-4.7' }] }))
+        : new Response(new Blob([[
+          'data: {"type":"response.created","response":{"id":"resp_1"}}',
+          'data: {"type":"response.output_text.delta","delta":"Hel"}',
+          'data: {"type":"response.output_text.delta","delta":"lo"}',
+          'data: {"type":"response.completed","response":{"id":"resp_1","status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Hello"}]}]}}',
+        ].map(line => `${line}\n\n`).join('')]).stream(), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    },
+  } });
+  const direct = fakeFetch(() => new Response(JSON.stringify({ data: [{ id: 'grok-4' }] })));
+  assert.deepEqual((await provider.listModels(token)).map(m => m.id), ['grok-4.7']);
+  const events = [];
+  for await (const event of provider.stream(token, { model: 'grok-4.7', messages: [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'hi' }] })) events.push(event);
+  // Deltas stream as they come, and the completed object doesn't repeat them.
+  assert.deepEqual(events.filter(e => e.type === 'text').map(e => (e as { text: string }).text), ['Hel', 'lo']);
+  assert.equal(direct.length, 0);
+  assert.deepEqual(tunnelled.map(c => c.url), ['https://cli-chat-proxy.grok.com/v1/models', 'https://cli-chat-proxy.grok.com/v1/responses']);
+  for (const call of tunnelled) {
+    assert.equal((call.init.headers as Record<string, string>).Authorization, 'Bearer xai-plan-access');
+    assert.equal(call.init.redirect, 'error');
+  }
+  const body = JSON.parse(String(tunnelled[1].init.body));
+  assert.equal(body.instructions, 'Be brief.');
+  assert.deepEqual(body.input, [{ role: 'user', content: 'hi' }]);
+  assert.equal(body.tools, undefined);
+  assert.equal(body.stream, true);
+  // An API key is not a plan sign-in: straight to api.x.ai by fetch.
+  await provider.listModels('xai-api-key');
+  assert.equal(direct.length, 1);
+  assert.equal(direct[0].url, 'https://api.x.ai/v1/models');
+  assert.equal(tunnelled.length, 2);
+});
+
+test('a Grok plan sign-in without a host tunnel keeps using api.x.ai', async () => {
+  const { encodeGrokCredential } = await import('../dist/index.js');
+  const token = encodeGrokCredential({ accessToken: 'xai-plan-access', refreshToken: 'r', expiresAt: Date.now() + 3_600_000 });
+  const provider = grok({ subscription: { tokenFetch: async () => new Response('{}', { status: 500 }), readCredential: () => token, saveCredential: () => undefined } });
+  const direct = fakeFetch(() => new Response(JSON.stringify({ data: [{ id: 'grok-4' }] })));
+  await provider.listModels(token);
+  assert.equal(direct[0].url, 'https://api.x.ai/v1/models');
+});

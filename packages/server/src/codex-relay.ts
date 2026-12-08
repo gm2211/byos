@@ -19,7 +19,7 @@ import type { IncomingMessage, Server } from 'node:http';
 import express from 'express';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 
-const HOSTS = { auth: 'auth.openai.com', responses: 'chatgpt.com', 'xai-auth': 'auth.x.ai', 'claude-auth': 'platform.claude.com', 'claude-api': 'api.anthropic.com' } as const;
+const HOSTS = { auth: 'auth.openai.com', responses: 'chatgpt.com', 'xai-auth': 'auth.x.ai', 'claude-auth': 'platform.claude.com', 'claude-api': 'api.anthropic.com', 'grok-api': 'cli-chat-proxy.grok.com' } as const;
 export type Destination = keyof typeof HOSTS;
 const DEFAULT_DESTINATIONS: readonly Destination[] = ['auth', 'responses'];
 type Ticket = {
@@ -142,7 +142,10 @@ export type CodexRelayOptions = {
    * is likewise opt-in, maps to platform.claude.com:443 at `${basePath}/claude-auth`, and exists only
    * for the browser-owned Claude sign-in exchange and refresh. `'claude-api'` is opt-in, maps to
    * api.anthropic.com:443 at `${basePath}/claude-api`, and carries Claude plan inference (Messages and
-   * the model list), which Anthropic refuses from a web page. Hosts stay
+   * the model list), which Anthropic refuses from a web page. `'grok-api'` is opt-in, maps to
+   * cli-chat-proxy.grok.com:443 at `${basePath}/grok-api`, and carries Grok plan inference: xAI bills a
+   * SuperGrok sign-in only there (api.x.ai answers it 403 for want of API credits), and that host
+   * sends no CORS allow-origin. Hosts stay
    * fixed and ciphertext-only; a disabled destination gets a 400 ticket and a 403 upgrade. */
   destinations?: Destination[];
   /** Request header carrying the site's session token on ticket requests. Configure this or
@@ -200,7 +203,7 @@ export function createCodexRelay(options: CodexRelayOptions) {
   }
   const enabledDestinations = new Set<Destination>(requested);
   const validDestination = (value: unknown): value is Destination => knownDestination(value) && enabledDestinations.has(value);
-  const PATHS = { auth: `${base}/auth`, responses: `${base}/responses`, 'xai-auth': `${base}/xai-auth`, 'claude-auth': `${base}/claude-auth`, 'claude-api': `${base}/claude-api` } as const;
+  const PATHS = { auth: `${base}/auth`, responses: `${base}/responses`, 'xai-auth': `${base}/xai-auth`, 'claude-auth': `${base}/claude-auth`, 'claude-api': `${base}/claude-api`, 'grok-api': `${base}/grok-api` } as const;
   const lookupAddresses = options.lookupAddresses ?? (async host => {
     const addresses = await lookup(host, { all: true, verbatim: true });
     if (!addresses.length || addresses.some(({ address }) => !publicAddress(address))) throw new Error('destination_unavailable');
@@ -455,7 +458,7 @@ export function createCodexRelay(options: CodexRelayOptions) {
   function handleUpgrade(server: Server) {
     server.on('upgrade', (req: IncomingMessage, socket, head) => {
       const path = req.url;
-      const matched = path === PATHS.auth ? 'auth' : path === PATHS.responses ? 'responses' : path === PATHS['xai-auth'] ? 'xai-auth' : path === PATHS['claude-auth'] ? 'claude-auth' : path === PATHS['claude-api'] ? 'claude-api' : undefined;
+      const matched = path === PATHS.auth ? 'auth' : path === PATHS.responses ? 'responses' : path === PATHS['xai-auth'] ? 'xai-auth' : path === PATHS['claude-auth'] ? 'claude-auth' : path === PATHS['claude-api'] ? 'claude-api' : path === PATHS['grok-api'] ? 'grok-api' : undefined;
       const destination = matched && enabledDestinations.has(matched) ? matched : undefined;
       const origin = req.headers.origin;
       if (!accepting || !featureEnabled()) { rejectUpgrade(socket, 503, 'Service Unavailable'); return; }
