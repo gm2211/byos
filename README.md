@@ -18,6 +18,7 @@ Node 22.23.2 or newer is required. One locked workspace builds and tests all pac
 | `@byos/chatgpt-local` | Official ChatGPT plan sign-in for local Node apps; Keychain and direct HTTPS, no tunnel |
 | `@byos/claude-local` | Claude Pro/Max subscription sign-in for local Node apps; Keychain, loopback OAuth with a paste-code fallback, direct HTTPS |
 | `@byos/grok-local` | Grok (xAI SuperGrok) subscription sign-in for local Node apps; device-code OAuth, Keychain, direct refresh against `auth.x.ai` |
+| `@byos/gemini-local` | Gemini on a Google AI Pro/Ultra plan for local Node apps, through Google's unmodified Antigravity CLI (`agy`): paste-code sign-in, Keychain, image generation |
 | `@byos/mlx-local` | On-device inference for local Node apps on Apple silicon Macs: MLX models and Apple Intelligence through a bundled Swift helper (Skim's engine) |
 | `@byos/core` | Framework-free credential vault, effort store, model cache, provider contract, credential mode (subscriptions, API keys, or both); `ByosCore` Swift package for iOS/macOS in `packages/core/swift` |
 | `@byos/commands` | Framework-free command palette (⌘K): registry, ranking, keyboard rules, Ask flow, standard AI commands, plain DOM renderer |
