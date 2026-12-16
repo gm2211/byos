@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 // Built output: sources use NodeNext `.js` imports.
-import { classifyProviderError, DEFAULT_SERVICE_ORDER, gemini, geminiThinkingLevel, ProviderRequestError } from '../dist/index.js';
+import { classifyProviderError, DEFAULT_SERVICE_ORDER, finalGeminiImage, gemini, GEMINI_DEFAULT_IMAGE_MODEL, geminiThinkingLevel, generateGeminiImages, ProviderRequestError } from '../dist/index.js';
 import { providersForCredentialMode } from '@byos/core';
 
 const KEY = 'synthetic-gemini-key-123';
@@ -225,4 +225,38 @@ test('Gemini is an API-key-only provider that a subscription-only app drops, and
   assert.deepEqual(providersForCredentialMode([provider], 'subscription'), []);
   assert.equal(providersForCredentialMode([provider], 'api-key')[0], provider);
   assert.equal(DEFAULT_SERVICE_ORDER.indexOf('gemini'), DEFAULT_SERVICE_ORDER.indexOf('grok') + 1);
+});
+
+test('an image comes from generateContent, the final non-thought image part, with the key only in its header', async () => {
+  const calls = fakeFetch(() => json({ candidates: [{ content: { parts: [
+    { text: 'here you go' },
+    { thought: true, inlineData: { mimeType: 'image/png', data: 'dGhvdWdodA==' } },
+    { inlineData: { mimeType: 'image/png', data: 'ZmluYWw=' } },
+  ] } }] }));
+  const images = await generateGeminiImages(KEY, { prompt: 'a small owl', n: 2, aspectRatio: '16:9' });
+  assert.deepEqual(images, [{ mime: 'image/png', base64: 'ZmluYWw=' }, { mime: 'image/png', base64: 'ZmluYWw=' }]);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0]!.url, `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_DEFAULT_IMAGE_MODEL}:generateContent`);
+  assert.ok(!calls[0]!.url.includes(KEY));
+  assert.equal((calls[0]!.init!.headers as Record<string, string>)['x-goog-api-key'], KEY);
+  const body = JSON.parse(String(calls[0]!.init!.body));
+  assert.deepEqual(body.generationConfig.responseModalities, ['IMAGE']);
+  // Google refuses '16:9' under responseFormat.image (an enum there); imageConfig takes it as written.
+  assert.deepEqual(body.generationConfig, { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '16:9' } });
+  assert.equal(body.contents[0].parts[0].text, 'a small owl');
+});
+
+test('a refusal never repeats the key, and an answer with no image says so', async () => {
+  fakeFetch(() => json({ error: { message: `API key ${KEY} not valid` } }, 400));
+  await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl' }), (e: Error) => !e.message.includes(KEY));
+  fakeFetch(() => json({ candidates: [{ content: { parts: [{ text: 'I cannot draw that' }] } }] }));
+  await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl' }), /without an image/);
+  assert.equal(finalGeminiImage({ candidates: [{ content: { parts: [{ inline_data: { mime_type: 'image/webp', data: 'AAAA' } }] } }] })?.mime, 'image/webp');
+  assert.equal(finalGeminiImage({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'text/html', data: 'AAAA' } }] } }] }), undefined);
+  await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl', model: '../evil' }), TypeError);
+});
+
+test('an image request with a bad key reads as a rejected key', async () => {
+  fakeFetch(() => json(INVALID_KEY, 400));
+  await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl' }), (e: unknown) => classifyProviderError(e).kind === 'auth');
 });

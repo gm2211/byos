@@ -18,7 +18,7 @@ The shared React component accepts the host start URL, localized strings, status
 
 `@byos/gemini-local` brings in Gemini on a Google AI Pro or Ultra plan. It is Node-only and drives Google's own Antigravity CLI (`agy`, installed for the user), never a Google endpoint directly. `beginSignIn()` returns Google's link, and `completeSignIn(code)` takes the code Google shows. The sign-in moves into the Keychain, and each run gets a private throwaway HOME. `generateImages({ prompt })` lends that run only the access token. It is the CLI's own image tool, not a chat model: Antigravity's terms keep its sign-in inside its own agent loop. Vendor it with `--packages gemini-local --engine omit`. Tests are synthetic; live Google acceptance is unverified.
 
-### Gemini: chat with an API key, images with a plan
+### Gemini: chat and images with an API key, images with a plan
 
 Chat uses `gemini()` from `@byos/providers` with a Gemini API key from Google AI Studio (pay-as-you-go or Google's free tier). It lists models live, streams chat, honours `webSearch` with Google's own search tool, and is browser-direct like the other key providers. It offers only an `api-key` sign-in on purpose: Google keeps a Pro/Ultra plan sign-in inside its own CLI, so a plan sign-in is never a chat credential, and an app in `subscription` credential mode drops Gemini. The plan sign-in is `@byos/gemini-local`: images only, Mac/Node only, through Google's `agy` CLI. Request shapes for `gemini()` are checked by synthetic tests; no authenticated live Gemini call has been made.
 

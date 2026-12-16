@@ -17,7 +17,9 @@ import { iterateSseEvents } from './sse.js';
 /**
  * Gemini (Google AI) adapter. Talks to generativelanguage.googleapis.com with an API key from Google
  * AI Studio, sent in the `x-goog-api-key` header (never in a URL). That host answers browser origins
- * for those two headers, so the page calls it directly; nothing goes through the site's server.
+ * for those two headers, so the page or a native app calls it directly; nothing goes through the site's
+ * server. Chat streams from `streamGenerateContent`; images come from `generateContent`. Billed to the
+ * key's Google Cloud project, where a Google AI Pro or Ultra plan's monthly Developer Program credits apply.
  *
  * API KEY ONLY. A Google AI Pro or Ultra plan sign-in is not offered here: Google's terms keep it
  * inside its own CLI. `@byos/gemini-local` runs that CLI for images; it is never a chat credential.
@@ -27,7 +29,9 @@ import { iterateSseEvents } from './sse.js';
  * the person to check the key. Any other 400 stays a 400.
  */
 export const GEMINI_API_KEY_URL = 'https://aistudio.google.com/apikey';
-const API = 'https://generativelanguage.googleapis.com/v1beta';
+export const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
+/** Nano Banana 2, the Gemini API's current general image model (ai.google.dev, December 2026). */
+export const GEMINI_DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image';
 const MAX_PAGES = 5;
 const BUSY_PROVIDER: BusyProvider = { name: 'Gemini', credential: 'api-key' };
 /** The only levels every thinking model accepts. */
@@ -133,7 +137,7 @@ export async function listGeminiModels(key: string, signal?: AbortSignal): Promi
   const seen = new Set<string>();
   let pageToken = '';
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const url = `${API}/models?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+    const url = `${GEMINI_API_BASE_URL}/models?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
     const response = await sendProviderRequest(
       async () => invalidKeyAs401(await fetch(url, { headers: headers(key, false), signal, redirect: 'error' })),
       { provider: BUSY_PROVIDER, signal, secrets: [key] },
@@ -172,7 +176,7 @@ export async function* streamGemini(key: string, request: ChatRequest): AsyncGen
     ...(request.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
     ...(level ? { generationConfig: { thinkingConfig: { thinkingLevel: level } } } : {}),
   };
-  const url = `${API}/${modelPath(request.model)}:streamGenerateContent?alt=sse`;
+  const url = `${GEMINI_API_BASE_URL}/${modelPath(request.model)}:streamGenerateContent?alt=sse`;
   const response = await sendProviderRequest(
     async () => invalidKeyAs401(await fetch(url, { method: 'POST', signal: request.signal, redirect: 'error', headers: headers(key, true), body: JSON.stringify(body) })),
     { provider: BUSY_PROVIDER, lane: request.lane, signal: request.signal, secrets: [key] },
@@ -259,4 +263,60 @@ export function gemini(): ByosProvider {
     listModels: (token, signal) => listGeminiModels(token, signal),
     stream: (token, request) => streamGemini(token, request),
   };
+}
+
+const bare = (id: string) => id.replace(/^models\//, '');
+
+export type GeminiImageRequest = {
+  prompt: string;
+  /** 1 to 4; one call each. */
+  n?: number;
+  model?: string;
+  /** Such as '1:1', '16:9' or '2:3'. The model's default (1:1) when omitted. */
+  aspectRatio?: string;
+  signal?: AbortSignal;
+  fetch?: (input: string, init: RequestInit) => Promise<Response>;
+};
+export type GeminiImage = { mime: string; base64: string };
+
+type Part = { text?: unknown; thought?: unknown; inlineData?: { mimeType?: unknown; data?: unknown }; inline_data?: { mime_type?: unknown; data?: unknown } };
+const IMAGE_MIME = /^image\/(png|jpeg|webp|gif)$/;
+
+/** The final image of one `generateContent` answer: the last image part that is not an interim thought. */
+export function finalGeminiImage(payload: unknown): GeminiImage | undefined {
+  const parts = (payload as { candidates?: Array<{ content?: { parts?: Part[] } }> })?.candidates?.[0]?.content?.parts;
+  let found: GeminiImage | undefined;
+  for (const part of Array.isArray(parts) ? parts : []) {
+    if (part?.thought === true) continue;
+    const mime = part.inlineData?.mimeType ?? part.inline_data?.mime_type;
+    const data = part.inlineData?.data ?? part.inline_data?.data;
+    if (typeof mime === 'string' && IMAGE_MIME.test(mime) && typeof data === 'string' && /^[A-Za-z0-9+/=]+$/.test(data)) found = { mime, base64: data };
+  }
+  return found;
+}
+
+/** Makes images with a Gemini image model (Nano Banana) on the key's project. */
+export async function generateGeminiImages(apiKey: string, request: GeminiImageRequest): Promise<GeminiImage[]> {
+  const n = request.n ?? 1;
+  if (!request.prompt.trim()) throw new TypeError('A prompt is required.');
+  if (!Number.isInteger(n) || n < 1 || n > 4) throw new TypeError('n must be 1 to 4.');
+  const model = bare(request.model ?? GEMINI_DEFAULT_IMAGE_MODEL);
+  if (!/^[a-z0-9][a-z0-9.-]{0,99}$/.test(model)) throw new TypeError('Invalid model.');
+  if (request.aspectRatio !== undefined && !/^\d{1,2}:\d{1,2}$/.test(request.aspectRatio)) throw new TypeError('Invalid aspect ratio.');
+  const send = request.fetch ?? ((input: string, init: RequestInit) => fetch(input, init));
+  const body = JSON.stringify({
+    contents: [{ parts: [{ text: request.prompt }] }],
+    generationConfig: { responseModalities: ['IMAGE'], ...(request.aspectRatio ? { imageConfig: { aspectRatio: request.aspectRatio } } : {}) },
+  });
+  const images: GeminiImage[] = [];
+  for (let i = 0; i < n; i++) {
+    const response = await sendProviderRequest(async () => invalidKeyAs401(await send(`${GEMINI_API_BASE_URL}/models/${model}:generateContent`, {
+      method: 'POST', signal: request.signal, redirect: 'error', credentials: 'omit',
+      headers: headers(apiKey, true), body,
+    })), { provider: BUSY_PROVIDER, signal: request.signal, secrets: [apiKey] });
+    const image = finalGeminiImage(await response.json().catch(() => undefined));
+    if (!image) throw new ProviderRequestError('Gemini answered without an image. Try a different prompt.', 502);
+    images.push(image);
+  }
+  return images;
 }

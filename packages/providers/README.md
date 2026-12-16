@@ -22,7 +22,8 @@ https://claude.ai/artifact/1sXmN1AvVjp7jVRefdCShW
   include thinking tokens). Google answers an invalid key with HTTP 400 `API_KEY_INVALID`, not 401: the adapter
   turns that one case into a 401, so `classifyProviderError` says `auth`; other 400s stay 400. An answer Gemini
   refuses (a block reason, or a SAFETY, PROHIBITED_CONTENT, BLOCKLIST, SPII or RECITATION finish) raises a fixed
-  "declined to answer" message that never includes Google's text. Request shapes are checked by synthetic tests
+  "declined to answer" message that never includes Google's text. `generateGeminiImages(key, { prompt, n, aspectRatio })`
+  makes images with the same key. Request shapes are checked by synthetic tests
   only; no authenticated live Gemini call has been made.
 - `endpointFor(provider, credential, { appTitle })`: the browser-direct base URL, headers and web
   search mechanism for each provider.

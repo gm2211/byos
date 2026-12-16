@@ -33,6 +33,18 @@ The shared React UI includes the command palette (`CommandPaletteProvider`), ide
 Run `npm run example` for the synthetic, provider-free React customization playground.
 Each package README documents its API. [Customization recipes](docs/customization.md) cover branding, localization, persistence, provider selection, cookie/header sessions, and updates.
 
+## Use Gemini in a browser or iPhone app
+
+`gemini()` from `@byos/providers` takes the user's own Gemini API key (aistudio.google.com/apikey). The key goes only to `generativelanguage.googleapis.com`, which answers browser origins.
+
+- **Chat:** live model list, streaming, effort levels and Google web search, through the Gemini API's own routes. (`endpointFor('gemini', key)` gives the OpenAI-compatible ones; they have no web search.)
+- **Images:** `generateGeminiImages(key, { prompt, n, aspectRatio })` makes Nano Banana images through `generateContent`.
+- **Billing:** charged to the key's Google Cloud project. A Google AI Pro or Ultra plan's monthly Developer Program credits apply there.
+- **Why not a plan sign-in:** Google offers none for third-party apps on Pro. Ultra's partner pilot is not open to other apps. Reusing Antigravity's sign-in outside its own CLI breaks Antigravity's terms.
+- **On a Mac:** to use the plan itself with no key, see `@byos/gemini-local`.
+
+Tests are synthetic; live Google acceptance is unverified.
+
 ## On-device models
 
 `@byos/providers` includes Local (Embedded), On-device (MLX), and Apple Intelligence. These are credential-free execution options, not subscription services. `onDeviceProvidersFor` exposes only providers explicitly supported by a native application binding; browser and hosted-server runtimes receive an empty list. Existing browser provider defaults do not change.
