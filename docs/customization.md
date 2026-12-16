@@ -18,6 +18,67 @@ The shared React component accepts the host start URL, localized strings, status
 
 `@byos/gemini-local` brings in Gemini on a Google AI Pro or Ultra plan. It is Node-only and drives Google's own Antigravity CLI (`agy`, installed for the user), never a Google endpoint directly. `beginSignIn()` returns Google's link, and `completeSignIn(code)` takes the code Google shows. The sign-in moves into the Keychain, and each run gets a private throwaway HOME. `generateImages({ prompt })` lends that run only the access token. It is the CLI's own image tool, not a chat model: Antigravity's terms keep its sign-in inside its own agent loop. Vendor it with `--packages gemini-local --engine omit`. Tests are synthetic; live Google acceptance is unverified.
 
+### Gemini: chat with an API key, images with a plan
+
+Chat uses `gemini()` from `@byos/providers` with a Gemini API key from Google AI Studio (pay-as-you-go or Google's free tier). It lists models live, streams chat, honours `webSearch` with Google's own search tool, and is browser-direct like the other key providers. It offers only an `api-key` sign-in on purpose: Google keeps a Pro/Ultra plan sign-in inside its own CLI, so a plan sign-in is never a chat credential, and an app in `subscription` credential mode drops Gemini. The plan sign-in is `@byos/gemini-local`: images only, Mac/Node only, through Google's `agy` CLI. Request shapes for `gemini()` are checked by synthetic tests; no authenticated live Gemini call has been made.
+
+To let a local app connect a plan for images, bind `gemini-local` to the `PasteCodeSignIn` React component through the host's own loopback routes (the browser never holds a token, and the routes must verify loopback peer, Host, Origin and a CSRF token as in the [ChatGPT local example](../examples/chatgpt-local/server.mjs)):
+
+```ts
+// Node host, one client per app.
+import { createGeminiClient, GeminiError } from '@byos/gemini-local';
+
+const gemini = createGeminiClient({ appName: 'My Local App', namespace: 'my-local-app' });
+const failed = (res, error: unknown) => res.status(400).json({ error: error instanceof GeminiError ? error.message : 'Sign-in failed.' });
+app.post('/api/gemini/begin', guard, async (_req, res) => {
+  try { res.json(await gemini.beginSignIn()); } catch (error) { failed(res, error); } // { url }, or e.g. agy is not installed
+});
+app.post('/api/gemini/complete', guard, async (req, res) => {
+  try { res.json(await gemini.completeSignIn(String(req.body.code))); } catch (error) { failed(res, error); }
+});
+app.post('/api/gemini/cancel', guard, async (_req, res) => { await gemini.cancelSignIn(); res.json({}); });
+```
+
+```tsx
+// Browser: the host owns status and the code draft; the component never sees a token.
+import { PasteCodeSignIn, type PasteCodeStatus } from '@byos/react';
+
+const post = (path: string, body?: unknown) =>
+  fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken }, body: JSON.stringify(body ?? {}) });
+
+function GeminiPlanSignIn({ onConnected }: { onConnected: () => void }) {
+  const [status, setStatus] = useState<PasteCodeStatus>('idle');
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string>();
+  return (
+    <PasteCodeSignIn
+      providerName="Google AI plan"
+      status={status}
+      error={error}
+      code={code}
+      onCodeChange={setCode}
+      onStart={async () => {
+        const response = await post('/api/gemini/begin');
+        const { url, error: problem } = await response.json();
+        if (!response.ok) { setError(problem); setStatus('error'); return; }
+        setError(undefined);
+        window.open(url, '_blank', 'noopener'); // Google then shows a code
+        setStatus('awaiting-code');
+      }}
+      onSubmit={async pasted => {
+        setStatus('exchanging');
+        const response = await post('/api/gemini/complete', { code: pasted });
+        if (!response.ok) { setError((await response.json()).error); setStatus('error'); return; }
+        setCode(''); setError(undefined); setStatus('idle'); onConnected();
+      }}
+      onCancel={async () => { await post('/api/gemini/cancel'); setCode(''); setError(undefined); setStatus('idle'); }}
+    />
+  );
+}
+```
+
+Limits: `beginSignIn` fails with `busy` while another attempt is open, the CLI waits about five minutes for the code, and nothing here can be used for chat; call `generateImages` from the host's own route and send the browser only the image bytes.
+
 `@byos/chatgpt-local` provides a separate Node-only client for official ChatGPT plan usage. Consumer bindings supply the app name, unique Keychain namespace, and browser opener. Keep the client in the local application process and adapt safe status/model/result methods to your UI; never pass its token records through the existing browser `ByosProvider` contract.
 
 See the [package README](../packages/chatgpt-local/README.md) and [local example](../examples/chatgpt-local/server.mjs). The example verifies loopback peer, Host, Origin and CSRF before sign-in, account switching or inference. OAuth uses a separate, one-shot loopback callback with its own state/PKCE validation. Do not weaken normal UI routes to admit OAuth redirects.

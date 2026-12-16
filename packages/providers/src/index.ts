@@ -5,6 +5,7 @@ export * from './catalog.js';
 export * from './chat.js';
 export * from './providers.js';
 export * from './claude.js';
+export * from './gemini.js';
 export * from './openrouter-sign-in.js';
 export type { HuggingFaceSignInOptions, HuggingFaceSignInMessages, HuggingFaceTokenRecord, HuggingFaceOAuthResult, HuggingFaceSignIn } from './huggingface-sign-in.js';
 export { createHuggingFaceSignIn } from './huggingface-sign-in.js';

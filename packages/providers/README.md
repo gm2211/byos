@@ -3,10 +3,27 @@
 Provider adapters for the bring-your-own-subscription kit. Design:
 https://claude.ai/artifact/1sXmN1AvVjp7jVRefdCShW
 
-- `openrouter()`, `grok()`, `groq()`, `huggingface({ clientId? })`: `ByosProvider` objects (sign-in
+- `openrouter()`, `grok()`, `groq()`, `gemini()`, `huggingface({ clientId? })`: `ByosProvider` objects (sign-in
   methods, live model list, streaming chat). Pass `{ appTitle }` so OpenRouter attributes usage to
   your site. `huggingface()` offers PKCE "Sign in with Hugging Face" only when `clientId` is given
   (see `createHuggingFaceSignIn` in huggingface-sign-in.ts), otherwise just the pasted-token path.
+- `gemini()`: Gemini with an API key from Google AI Studio (aistudio.google.com/apikey), pay-as-you-go or Google's
+  free tier. Sign-in is `api-key` only; a Google AI Pro/Ultra plan sign-in is deliberately not offered as a chat
+  credential, because Google's terms keep it inside its own CLI (`@byos/gemini-local` runs that CLI for images only,
+  Mac/Node only; see its README). The key goes in the `x-goog-api-key` header to
+  `generativelanguage.googleapis.com/v1beta`, never into a URL, and the page calls Google directly. `listModels`
+  follows `nextPageToken` for up to 5 pages, keeps models that support `generateContent` and pass `isChatModel`
+  (no image, video or embedding models), lists the newest version first (preview/exp builds after the stable
+  model of the same version) and offers low, medium and high effort for models that report `thinking`. `stream`
+  sends `streamGenerateContent?alt=sse`: system messages join into `systemInstruction`; a chosen effort becomes
+  `thinkingLevel` LOW (minimal, low), MEDIUM or HIGH (high and above), and none or no effort sends nothing;
+  `webSearch: true` adds Google's own `googleSearch` tool, whose queries and web sources arrive as `search` and
+  `source` events. Thought parts are `reasoning` events, and one `usage` event ends the answer (output tokens
+  include thinking tokens). Google answers an invalid key with HTTP 400 `API_KEY_INVALID`, not 401: the adapter
+  turns that one case into a 401, so `classifyProviderError` says `auth`; other 400s stay 400. An answer Gemini
+  refuses (a block reason, or a SAFETY, PROHIBITED_CONTENT, BLOCKLIST, SPII or RECITATION finish) raises a fixed
+  "declined to answer" message that never includes Google's text. Request shapes are checked by synthetic tests
+  only; no authenticated live Gemini call has been made.
 - `endpointFor(provider, credential, { appTitle })`: the browser-direct base URL, headers and web
   search mechanism for each provider.
 - `listOpenRouterModels`, `listModelsForEndpoint`, `readOpenRouterKeyInfo`: model discovery. Lists
