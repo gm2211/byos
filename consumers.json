@@ -79,8 +79,8 @@
     "output": "vendor/byos",
     "engine": "omit"
   },
-  "chess-lens": {
-    "repository": "gm2211/chess-lens",
+  "etude": {
+    "repository": "gm2211/etude",
     "mode": "packages",
     "packages": [
       "core",
