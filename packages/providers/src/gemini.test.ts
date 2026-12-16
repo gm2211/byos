@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 // Built output: sources use NodeNext `.js` imports.
-import { classifyProviderError, DEFAULT_SERVICE_ORDER, finalGeminiImage, gemini, GEMINI_DEFAULT_IMAGE_MODEL, geminiThinkingLevel, generateGeminiImages, ProviderRequestError } from '../dist/index.js';
+import { classifyProviderError, DEFAULT_SERVICE_ORDER, finalGeminiImage, gemini, GEMINI_API_BASE_URL, GEMINI_API_KEY_URL, GEMINI_DEFAULT_IMAGE_MODEL, geminiThinkingLevel, generateGeminiImages, ProviderRequestError } from '../dist/index.js';
 import { providersForCredentialMode } from '@byos/core';
 
 const KEY = 'synthetic-gemini-key-123';
@@ -259,4 +260,67 @@ test('a refusal never repeats the key, and an answer with no image says so', asy
 test('an image request with a bad key reads as a rejected key', async () => {
   fakeFetch(() => json(INVALID_KEY, 400));
   await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl' }), (e: unknown) => classifyProviderError(e).kind === 'auth');
+});
+
+// Vectors shared with the Swift package (ByosCore GeminiAPITests): the same rules in both languages.
+const vectors = JSON.parse(readFileSync(new URL('../../core/conformance/gemini.json', import.meta.url), 'utf8'));
+
+test('shared vectors: key, constants and thinking levels', () => {
+  assert.equal(vectors.key, KEY);
+  assert.equal(GEMINI_API_KEY_URL, vectors.constants.apiKeyUrl);
+  assert.equal(GEMINI_API_BASE_URL, vectors.constants.baseUrl);
+  assert.equal(GEMINI_DEFAULT_IMAGE_MODEL, vectors.constants.defaultImageModel);
+  for (const row of vectors.thinkingLevels) assert.equal(geminiThinkingLevel(row.effort ?? undefined), row.expect ?? undefined, String(row.effort));
+});
+
+test('shared vectors: chat bodies and urls', async () => {
+  for (const row of vectors.chatBodies) {
+    const calls = fakeFetch(() => sse([data(part('ok'))]));
+    await collect({ model: row.model, messages: row.messages, webSearch: row.webSearch, effort: row.effort });
+    assert.equal(calls[0].url, row.expectUrl, row.name);
+    assert.deepEqual(JSON.parse(String(calls[0].init?.body)), row.expect, row.name);
+  }
+  for (const model of vectors.invalidModelIds) {
+    fakeFetch(() => sse([data(part('ok'))]));
+    await assert.rejects(collect({ ...hi, model }), (error: ProviderRequestError) => error.status === 400, model);
+  }
+});
+
+test('shared vectors: the model list', async () => {
+  let page = 0;
+  const calls = fakeFetch(() => json(vectors.models.pages[page++]));
+  const models = await gemini().listModels(KEY);
+  assert.deepEqual(models.map(model => ({ id: model.id, name: model.name, ...(model.reasoningEfforts ? { reasoningEfforts: model.reasoningEfforts.map(item => item.effort) } : {}) })), vectors.models.expect);
+  assert.deepEqual(calls.map(call => call.url), vectors.models.expectUrls);
+});
+
+test('shared vectors: which answers read as a rejected key', async () => {
+  for (const row of vectors.invalidKeyStatus) {
+    fakeFetch(() => new Response(row.body, { status: row.status }));
+    await assert.rejects(collect(hi), (error: ProviderRequestError) => error.status === row.expect, row.name);
+  }
+});
+
+test('shared vectors: streams', async () => {
+  for (const row of vectors.streams) {
+    fakeFetch(() => sse(row.chunks));
+    if (row.expectError) {
+      await assert.rejects(collect(hi), (error: ProviderRequestError) => error.message === row.expectError, row.name);
+      continue;
+    }
+    const events = (await collect(hi)).map(event => (event.type === 'source' ? { type: 'source', ...event.source } : event));
+    assert.deepEqual(events, row.expect, row.name);
+  }
+});
+
+test('shared vectors: image bodies, arguments and extraction', async () => {
+  for (const row of vectors.imageBodies) {
+    const calls = fakeFetch(() => json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'ZmluYWw=' } }] } }] }));
+    await generateGeminiImages(KEY, { prompt: row.prompt, aspectRatio: row.aspectRatio, model: row.model });
+    assert.equal(calls[0].url, row.expectUrl, row.name);
+    assert.deepEqual(JSON.parse(String(calls[0].init?.body)), row.expect, row.name);
+  }
+  for (const model of vectors.invalidImageModels) await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl', model }), TypeError, model);
+  for (const aspectRatio of vectors.invalidAspectRatios) await assert.rejects(generateGeminiImages(KEY, { prompt: 'owl', aspectRatio }), TypeError, aspectRatio);
+  for (const row of vectors.imageExtraction) assert.deepEqual(finalGeminiImage(row.payload), row.expect ?? undefined, row.name);
 });

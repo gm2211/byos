@@ -35,12 +35,14 @@ Each package README documents its API. [Customization recipes](docs/customizatio
 
 ## Use Gemini in a browser or iPhone app
 
-`gemini()` from `@byos/providers` takes the user's own Gemini API key (aistudio.google.com/apikey). The key goes only to `generativelanguage.googleapis.com`, which answers browser origins.
+Both paths take the user's own Gemini API key (aistudio.google.com/apikey). The key goes only to `generativelanguage.googleapis.com`, in the `x-goog-api-key` header and never in a URL.
 
-- **Chat:** live model list, streaming, effort levels and Google web search, through the Gemini API's own routes. (`endpointFor('gemini', key)` gives the OpenAI-compatible ones; they have no web search.)
-- **Images:** `generateGeminiImages(key, { prompt, n, aspectRatio })` makes Nano Banana images through `generateContent`.
+- **A web-based app** (a site, or an iPhone app that is a web view): `gemini()` from `@byos/providers`. Google's host answers browser origins, so the page calls it directly.
+- **A native Swift app** (iOS 16 or macOS 13 and later): `GeminiClient` in the `ByosCore` Swift package (`packages/core/swift`). It needs no CLI, no Mac and no server. The app keeps the pasted key in a `KeychainTokenStore`. See [Gemini in a native iPhone app](docs/customization.md#gemini-in-a-native-iphone-app).
+- **Chat:** live model list, streaming, effort levels and Google web search, through the Gemini API's own routes. (`endpointFor('gemini', key)` gives the OpenAI-compatible ones; they have no web search.) The Swift and TypeScript versions check the same vectors, so their request shapes and messages match.
+- **Images:** `generateGeminiImages(key, { prompt, n, aspectRatio })` in TypeScript, `GeminiClient.images(prompt:n:model:aspectRatio:)` in Swift. Both make Nano Banana images through `generateContent`.
 - **Billing:** charged to the key's Google Cloud project. A Google AI Pro or Ultra plan's monthly Developer Program credits apply there.
-- **Why not a plan sign-in:** Google offers none for third-party apps on Pro. Ultra's partner pilot is not open to other apps. Reusing Antigravity's sign-in outside its own CLI breaks Antigravity's terms.
+- **Why not a plan sign-in:** Google offers none for third-party apps on Pro. Ultra's partner pilot is not open to other apps. A Google AI plan sign-in can't be used by a third-party app, and reusing Antigravity's sign-in outside its own CLI breaks Antigravity's terms.
 - **On a Mac:** to use the plan itself with no key, see `@byos/gemini-local`.
 
 Tests are synthetic; live Google acceptance is unverified.

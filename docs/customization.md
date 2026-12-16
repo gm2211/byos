@@ -103,6 +103,37 @@ let token = try await chatgpt.accessToken()                  // refreshed with u
 ```
 
 Sign-in checks the callback state, a returning account's client id, the ID token's issuer, audience, nonce and expiry, and that plan usage (`chatgpt.tokens.use.direct`) was granted.
+
+## Gemini in a native iPhone app
+
+A Swift app talks to Gemini with `GeminiClient` from the `ByosCore` package (iOS 16, macOS 13). It needs no CLI, no Mac and no server: the person pastes a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey), the app keeps it in the Keychain, and requests go from the phone straight to `generativelanguage.googleapis.com`. (A web-based app uses `gemini()` from `@byos/providers` instead.)
+
+```swift
+import ByosCore
+
+// Paste the key once, keep it in the Keychain.
+let store = KeychainTokenStore(service: "com.example.app.gemini")
+store.save(GeminiClient.tokens(forKey: pastedKey))
+
+let gemini = GeminiClient(store: store)
+let models = try await gemini.models()   // chat models, newest first
+for try await event in gemini.stream(model: models[0].id, turns: [.init(role: .user, content: "Hello")], webSearch: true, effort: "medium") {
+    switch event {
+    case .text(let text): append(text)
+    case .reasoning, .search, .source, .usage, .done: break
+    }
+}
+let pictures = try await gemini.images(prompt: "a small owl", aspectRatio: "16:9") // [GeminiAPI.Image]
+```
+
+- **The key store.** `KeychainTokenStore` keeps an `OAuthTokens` value. `GeminiClient.tokens(forKey:)` puts the key in `accessToken` and gives it a far-future expiry, so there is no refresh and no second store. The key is read for every request, so replacing it in Settings applies at once. Skip the store and pass `GeminiClient(apiKey: "...")`, or a closure, if the app keeps keys elsewhere.
+- **Where the key goes.** Only in the `x-goog-api-key` header, never in a URL, a body or a message. Errors are scrubbed of it. HTTP redirects are refused, because URLSession would otherwise send that header on to another host.
+- **Errors.** Failures are a `GeminiError` with a `status` and a plain sentence that is safe to show. Google answers a bad or expired key with HTTP 400, which `GeminiError` reports as 401: `error.isBadKey` is true, so the app can send the person to Settings. A busy or rate-limited Gemini is asked again, then reported with the same messages as the other providers.
+- **Cancelling.** Cancelling the task that reads `stream(...)`, or dropping the stream, cancels the request.
+- **Sign-in screens.** The app declares Gemini as `SignInMethod.apiKey(hint:setup:)`, with `GeminiAPI.apiKeyURL` as the setup link. An app in `subscription` credential mode drops it, as on the web.
+
+Limits: the key is billed to its Google Cloud project (a Google AI Pro or Ultra plan's monthly Developer Program credits apply there). A Google AI plan sign-in can't be used by a third-party app, so there is no plan sign-in here. The request shapes and messages are checked by synthetic tests that run the same vectors as the TypeScript adapter (`packages/core/conformance/gemini.json`); no authenticated live Gemini call has been made.
+
 ## Claude subscription in a browser app
 
 The OAuth endpoints (authorize `https://claude.com/cai/oauth/authorize`, paste redirect `https://platform.claude.com/oauth/code/callback`, token `https://platform.claude.com/v1/oauth/token`) come from the Claude Code CLI's embedded strings (checked against CLI 2.1.316), are undocumented and can change. Re-check with `strings $(readlink -f $(which claude)) | grep oauth`.
