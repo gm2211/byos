@@ -593,7 +593,7 @@ vault.store('chatgpt', done.credential, 'browser');
 4. Build/test the affected consumer bindings and inspect affected UI states.
 5. Commit generated files and revision record together. Release each application under its own procedure.
 
-`consumers.json` is the integration inventory. Add new consumers there with selected packages, output mode, engine choice, and revision path. Successful local builds prove integration; each application still needs its own authenticated/runtime acceptance before claiming a newly enabled provider works.
+`consumers.json` is the integration inventory. Add new consumers there with selected packages, output mode, engine choice, and revision path. Vigil is the one app not listed: its sidecar links `packages/chatgpt-local` from the BYOS checkout beside it, so it has no recorded revision, and it updates when that checkout is pulled and rebuilt. Successful local builds prove integration; each application still needs its own authenticated/runtime acceptance before claiming a newly enabled provider works.
 
 Codex account discovery and browser TLS headers use `CODEX_CLIENT_VERSION` and
 `CODEX_ACCOUNT_CATALOG_URL` from `@byos/core`. Consumers must use that shared URL;
