@@ -53,8 +53,12 @@ sites can reuse them. Design: https://claude.ai/artifact/1sXmN1AvVjp7jVRefdCShW
   sign-in `CodexSignIn` with its Codex backend request helpers, and their pure `XAIOAuth`,
   `ClaudeOAuth`, `ChatGPTOAuth`, `CodexOAuth` halves), the sign-in method pick
   (`SignInChoiceOption`, `SignInChoiceStore`, `ChatGPTSignInChoices`) and token stores (`KeychainTokenStore`,
-  `MemoryTokenStore`), tested against the same
-  vectors (`swift test --package-path packages/core/swift`).
+  `MemoryTokenStore`), and native Gemini with an API key (`GeminiAPI`: request bodies, model list,
+  stream reader and image extraction with no I/O; `GeminiClient`: `models()`, `stream(...)` and
+  `images(...)` over URLSession, key only in the `x-goog-api-key` header, redirects refused, a bad key
+  reported as `GeminiError.isBadKey`), tested against the same
+  vectors (`swift test --package-path packages/core/swift`). The Gemini vectors,
+  `conformance/gemini.json`, also run in `@byos/providers`' `gemini.test.ts`.
 
 ## Token rule
 
