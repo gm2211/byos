@@ -40,7 +40,7 @@ export const XAI_PLAN_BASE_URL = 'https://cli-chat-proxy.grok.com/v1';
 export const endpointFetch = (endpoint: CloudEndpoint): EndpointFetch =>
   endpoint.fetch ?? ((input, init) => fetch(input, init));
 
-export type DirectProviderId = 'openrouter' | 'xai' | 'groq' | 'huggingface';
+export type DirectProviderId = 'openrouter' | 'xai' | 'groq' | 'huggingface' | 'gemini';
 
 export const PROVIDER_BASE_URLS: Record<DirectProviderId, string> = {
   openrouter: 'https://openrouter.ai/api/v1',
@@ -49,6 +49,9 @@ export const PROVIDER_BASE_URLS: Record<DirectProviderId, string> = {
   // Hugging Face Inference Providers, OpenAI-compatible: GET /models, POST /chat/completions.
   // Billed against the caller's own HF account (free tier, PRO credits, then pay-as-you-go).
   huggingface: 'https://router.huggingface.co/v1',
+  // The Gemini API's OpenAI-compatible routes (GET /models, POST /chat/completions), billed to the key's
+  // Google Cloud project. Answers a browser origin (CORS preflight measured 2026-12-16).
+  gemini: 'https://generativelanguage.googleapis.com/v1beta/openai',
 };
 
 export type EndpointOptions = {
@@ -80,5 +83,7 @@ export function endpointFor(provider: DirectProviderId, credential: string, opti
       // No server-side search hook on Inference Providers' chat-completions route; callers must
       // not claim a search happened (see WebSearchMechanism's 'none' doc above).
       return { baseUrl: PROVIDER_BASE_URLS.huggingface, apiKey: credential, webSearch: 'none', busy: { name: 'Hugging Face', credential: 'api-key' } };
+    case 'gemini':
+      return { baseUrl: PROVIDER_BASE_URLS.gemini, apiKey: credential, webSearch: 'none', busy: { name: 'Gemini', credential: 'api-key' } };
   }
 }

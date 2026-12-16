@@ -12,3 +12,4 @@ export * from './order.js';
 export * from './on-device.js';
 export * from './claude-sign-in.js';
 export * from './grok-sign-in.js';
+export * from './gemini.js';
