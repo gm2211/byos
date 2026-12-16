@@ -6,7 +6,7 @@ A **Node-only** client for Gemini on a Google AI Pro or Ultra plan. Every call t
 - keeps its sign-in in the macOS Keychain,
 - lends that sign-in to each run in a private throwaway HOME.
 
-It never calls a Google endpoint itself. It is the CLI's image tool, not a chat backend: Antigravity's terms keep the sign-in inside Antigravity's own agent loop.
+It never calls a Google endpoint itself. It is the CLI's image tool, not a chat backend: Antigravity's terms keep the sign-in inside Antigravity's own agent loop. For chat, use `gemini()` from `@byos/providers` with a Gemini API key.
 
 ```ts
 import { createGeminiClient, GeminiError } from '@byos/gemini-local';

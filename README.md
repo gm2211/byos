@@ -18,11 +18,11 @@ Node 22.23.2 or newer is required. One locked workspace builds and tests all pac
 | `@byos/chatgpt-local` | Official ChatGPT plan sign-in for local Node apps; Keychain and direct HTTPS, no tunnel |
 | `@byos/claude-local` | Claude Pro/Max subscription sign-in for local Node apps; Keychain, loopback OAuth with a paste-code fallback, direct HTTPS |
 | `@byos/grok-local` | Grok (xAI SuperGrok) subscription sign-in for local Node apps; device-code OAuth, Keychain, direct refresh against `auth.x.ai` |
-| `@byos/gemini-local` | Gemini on a Google AI Pro/Ultra plan for local Node apps, through Google's unmodified Antigravity CLI (`agy`): paste-code sign-in, Keychain, image generation |
+| `@byos/gemini-local` | Gemini on a Google AI Pro/Ultra plan for local Node apps, through Google's unmodified Antigravity CLI (`agy`): paste-code sign-in, Keychain, image generation only (chat uses `gemini()` with an API key) |
 | `@byos/mlx-local` | On-device inference for local Node apps on Apple silicon Macs: MLX models and Apple Intelligence through a bundled Swift helper (Skim's engine) |
 | `@byos/core` | Framework-free credential vault, effort store, model cache, provider contract, credential mode (subscriptions, API keys, or both); `ByosCore` Swift package for iOS/macOS in `packages/core/swift` |
 | `@byos/commands` | Framework-free command palette (⌘K): registry, ranking, keyboard rules, Ask flow, standard AI commands, plain DOM renderer |
-| `@byos/providers` | Browser provider adapters (including Claude Pro/Max paste-code sign-in and Grok subscription refresh) plus credential-free on-device catalog and native bridge adapters |
+| `@byos/providers` | Browser provider adapters (Claude, Grok, Gemini with an API key, Groq, OpenRouter, Hugging Face; including Claude Pro/Max paste-code sign-in and Grok subscription refresh) plus credential-free on-device catalog and native bridge adapters |
 | `@byos/react` | Optional components and headless hooks; localized strings and scoped CSS tokens |
 | `@byos/browser-tls` | Verified TLS inside the browser for fixed OpenAI routes, the Grok token refresh and the Claude token exchange/refresh |
 | `@byos/codex` | ChatGPT adapters for the browser: `chatgpt()` is the default, with the device-code sign-in over browser TLS first (no paste) and the official Sign in with ChatGPT (`chatgptPlan`, pasted callback, no relay) as the fallback; both adapters are also exported alone |
@@ -37,7 +37,7 @@ Each package README documents its API. [Customization recipes](docs/customizatio
 
 `gemini()` from `@byos/providers` takes the user's own Gemini API key (aistudio.google.com/apikey). The key goes only to `generativelanguage.googleapis.com`, which answers browser origins.
 
-- **Chat:** through the Gemini API's OpenAI-compatible routes.
+- **Chat:** live model list, streaming, effort levels and Google web search, through the Gemini API's own routes. (`endpointFor('gemini', key)` gives the OpenAI-compatible ones; they have no web search.)
 - **Images:** `generateGeminiImages(key, { prompt, n, aspectRatio })` makes Nano Banana images through `generateContent`.
 - **Billing:** charged to the key's Google Cloud project. A Google AI Pro or Ultra plan's monthly Developer Program credits apply there.
 - **Why not a plan sign-in:** Google offers none for third-party apps on Pro. Ultra's partner pilot is not open to other apps. Reusing Antigravity's sign-in outside its own CLI breaks Antigravity's terms.
