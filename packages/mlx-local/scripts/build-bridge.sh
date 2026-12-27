@@ -5,7 +5,7 @@
 #   bin/swift-transformers_Hub.bundle    tokenizer fallback resources
 # Needs Xcode (for the Metal compiler). Output directory: $BYOS_MLX_OUT or bin/.
 set -eu
-PKG_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PKG_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 OUT_DIR="${BYOS_MLX_OUT:-$PKG_DIR/bin}"
 SCRATCH_DIR="${TMPDIR:-/tmp}/byos-mlx-build"
 export MACOSX_DEPLOYMENT_TARGET=14.0

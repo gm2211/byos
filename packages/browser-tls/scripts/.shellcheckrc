@@ -1,0 +1,4 @@
+# `export VAR="$(rustup which ...)"` in build-engine.sh masks rustup's exit status, but the
+# rustc version check on the next lines stops the build if the lookup failed. The script is
+# left as is because engine/build-manifest.json pins its hash.
+disable=SC2155

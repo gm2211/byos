@@ -248,7 +248,7 @@ async function copyPackage(pkg, stageDir, prefix, all, selected, includeEngine) 
   const manifest = await readJson(manifestPath, `${pkg.id}/package.json`);
   const byName = new Map([...all.values()].map((item) => [item.manifest.name, item]));
   for (const field of ['dependencies', 'optionalDependencies', 'devDependencies']) {
-    for (const [name, dependency] of Object.entries(manifest[field] ?? {})) {
+    for (const name of Object.keys(manifest[field] ?? {})) {
       const internal = byName.get(name);
       if (internal) {
         if (!selected.has(internal.id)) fail(`internal dependency closure missing ${name}`);

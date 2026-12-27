@@ -1,4 +1,7 @@
-import re, sys
+import re
+import sys
+from pathlib import Path
+
 DEFAULTS = {
   'font': 'system-ui, -apple-system, "Segoe UI", sans-serif',
   'font-mono': 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -14,9 +17,9 @@ DEFAULTS = {
   'pill-border': 'var(--byos-accent, #2f5bd3)', 'pill-text': 'var(--byos-accent-strong, #2448ad)',
   'connect-panel-min-height': '28rem', 'radius': '8px', 'radius-lg': '14px', 'shadow': '0 24px 60px -24px rgb(0 0 0 / .35)',
 }
-src = open(sys.argv[1]).read()
+src = Path(sys.argv[1]).read_text()
 def sub(m):
   name = m.group(1)
   return f'var(--byos-{name}, {DEFAULTS[name]})'
 out = re.sub(r'\$([a-z-]+[a-z])', sub, src)
-open(sys.argv[2], 'w').write(out)
+Path(sys.argv[2]).write_text(out)

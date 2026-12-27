@@ -1,0 +1,23 @@
+# Both Swift packages: run `swiftlint lint --strict` from the repository root.
+included:
+  - packages/core/swift
+  - packages/mlx-local/swift
+excluded:
+  - packages/core/swift/.build
+  - packages/mlx-local/swift/.build
+disabled_rules:
+  # Size and layout style. Meeting these would mean rewriting most files without changing behavior.
+  - cyclomatic_complexity
+  - file_length
+  - function_body_length
+  - function_parameter_count
+  - identifier_name # short names such as `c`, `id` and `x` follow the protocol vectors
+  - large_tuple
+  - line_length
+  - multiple_closures_with_trailing_closure
+  - nesting
+  - statement_position
+  - trailing_comma
+  # String(decoding:as:) is used on purpose: the failable initializer this rule asks for would
+  # turn a response with one invalid byte into nil instead of keeping the readable text.
+  - optional_data_string_conversion

@@ -237,7 +237,7 @@ test('Ask results can run a command, filter the list, or hand off an action', as
   next = { kind: 'filter', commandIds: ['settings.ai', 'settings.open', 'gone'], message: 'Two settings pages match.' };
   palette.open();
   await palette.ask('where do I change things');
-  let state = palette.getState();
+  const state = palette.getState();
   assert.equal(state.mode, 'filtered');
   assert.deepEqual(state.items.map(c => c.id), ['settings.ai', 'settings.open']);
   assert.equal(state.message, 'Two settings pages match.');

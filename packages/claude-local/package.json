@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --experimental-strip-types --test src/*.test.ts"
+    "test": "npm run build && mkdir -p ../../reports/junit && node --experimental-strip-types --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../../reports/junit/claude-local.xml src/*.test.ts"
   },
   "dependencies": {
     "@byos/core": "file:../core",

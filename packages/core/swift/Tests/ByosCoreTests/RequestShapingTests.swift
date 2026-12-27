@@ -154,6 +154,8 @@ final class RequestShapingTests: XCTestCase {
             var stream = ChatGPTResponses.Stream(appName: vectors.appName)
             do {
                 for line in c.lines {
+                    // Not a filter: consume() reports the end of the stream, which `where` cannot express.
+                    // swiftlint:disable:next for_where
                     if try stream.consume(line) { break }
                 }
                 let text = try stream.finish()
