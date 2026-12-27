@@ -29,6 +29,7 @@ jobs:
       # ESLint, Ruff, ShellCheck (preinstalled on the runner) and the ESLint project-rule tests.
       - run: npm run lint
       # The ESLint boundary export must match the AEL model it was generated from.
+      - run: bash formal/install-tools.sh ael
       - run: ./formal/specify boundaries --linter eslint --check .ael/boundaries.eslint.json
   rust:
     runs-on: ubuntu-latest
