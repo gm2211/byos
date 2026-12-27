@@ -1,0 +1,60 @@
+# The Specify gate reads the native JUnit reports below (formal/specify.json testReports).
+name: Specify
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.2
+          cache: npm
+      - run: npm ci
+      - run: pipx install ruff==0.17.2
+      # Writes reports/junit/<package>.xml, scripts.xml and lint.xml.
+      - run: npm test
+      - run: npm run lint
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-node
+          path: reports/
+  swift-tests:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p reports/junit
+      - run: swift test --package-path packages/core/swift --parallel --xunit-output "$PWD/reports/junit/swift-core.xml"
+      # Swift Testing writes an empty companion file; the gate reads only the XCTest report.
+      - run: rm -f reports/junit/swift-core-swift-testing.xml
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-swift
+          path: reports/
+  test-reports:
+    needs: [node-tests, swift-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v4
+        with:
+          name: test-reports
+          pattern: reports-*
+  formal:
+    needs: test-reports
+    uses: gm2211/specify/.github/workflows/formal.yml@v0.14.1
+    with:
+      specify-ref: v0.14.1
+      test-reports-artifact: test-reports
+      test-reports-path: reports
+  comment:
+    needs: formal
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      pull-requests: write
+    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.14.1

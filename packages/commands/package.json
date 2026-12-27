@@ -15,7 +15,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && cp src/styles.css dist/styles.css && node build-classic.mjs",
-    "test": "npm run build && node --experimental-strip-types --test src/*.test.ts",
+    "test": "npm run build && mkdir -p ../../reports/junit && node --experimental-strip-types --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../../reports/junit/commands.xml src/*.test.ts",
     "css": "node build-styles.mjs"
   },
   "devDependencies": {

@@ -94,7 +94,7 @@ test('signIn is single-flight and cancelable', async t => {
 const seed = (f: Awaited<ReturnType<typeof fixture>>, tokens: object) => f.setSaved(JSON.stringify({ version: 1, tokens }));
 
 test('accessToken: fresh tokens need no network; near expiry refreshes and keeps the old grant if none returns', async t => {
-  const f = await fixture(t, (_u, form) => Response.json({ access_token: 'new-access', expires_in: 3600 }));
+  const f = await fixture(t, () => Response.json({ access_token: 'new-access', expires_in: 3600 }));
   seed(f, { access: 'old', refresh: 'r', expiresAt: f.now() + 3_600_000 });
   assert.equal(await f.client.accessToken(), 'old');
   assert.equal(f.calls.length, 0);

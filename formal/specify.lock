@@ -1,0 +1,1397 @@
+{
+  "version": 2,
+  "requirements": {
+    "architecture/Browser packages never import Node built-ins": {
+      "waived": "structural property enforced by an AST lint rule with failing and passing fixtures"
+    },
+    "architecture/Package boundaries follow the dependency direction": {
+      "links": [
+        {
+          "link": "ael .ael",
+          "expect": "holds",
+          "definition": "tree:ba07ab81cc6fc0d5"
+        }
+      ]
+    },
+    "browser-providers/Chat streams send the token only to the provider and redact echoes": {
+      "waived": "covered by native tests with synthetic credentials"
+    },
+    "browser-providers/Claude browser adapter uses the plan token boundary": {
+      "waived": "covered by native tests; shared refresh is modeled under Single-flight credential refresh"
+    },
+    "browser-providers/Gemini browser adapter keeps the key in a header": {
+      "waived": "pure mapping checked against shared vectors"
+    },
+    "browser-providers/Grok browser adapter sends only the access token": {
+      "waived": "covered by native tests; shared refresh is modeled under Single-flight credential refresh"
+    },
+    "browser-providers/OAuth sign-in adapters check state and redact secrets": {
+      "waived": "covered by native tests"
+    },
+    "browser-providers/On-device bridges dispatch only in opted-in native runtimes": {
+      "waived": "covered by native tests"
+    },
+    "browser-tls/The engine build is reproducible and pinned": {
+      "waived": "build provenance is a hash comparison; panics are a Clippy rule run in CI"
+    },
+    "browser-tls/The relay carries only ciphertext to reviewed destinations": {
+      "waived": "protocol allowlists are exercised end to end through the engine by native tests"
+    },
+    "chatgpt-adapter/ChatGPT plan calls go browser-direct to OpenAI": {
+      "waived": "protocol checks covered by native tests"
+    },
+    "chatgpt-adapter/ChatGPT sign-in offers the code path first with the official fallback": {
+      "waived": "dispatch table covered by native tests"
+    },
+    "command-palette/Command palette stays provider-free": {
+      "links": [
+        {
+          "link": "ael .ael",
+          "expect": "holds",
+          "definition": "tree:ba07ab81cc6fc0d5"
+        }
+      ]
+    },
+    "command-palette/The palette ranks, navigates and asks predictably": {
+      "waived": "ranking and key handling covered by native tests"
+    },
+    "core-conformance/Claude OAuth matches the shared vectors": {
+      "waived": "pure input/output mapping checked against shared vectors in both languages"
+    },
+    "core-conformance/Credential modes filter providers": {
+      "waived": "finite mode table checked against shared vectors in both languages"
+    },
+    "core-conformance/Link health and text polish follow the shared vectors": {
+      "waived": "pure functions checked against shared vectors in both languages"
+    },
+    "core-conformance/Request bodies and streams follow the shared vectors": {
+      "waived": "pure input/output mapping checked against shared vectors in both languages"
+    },
+    "core-conformance/The vault separates sites and forgets replaced grants": {
+      "waived": "storage state transitions covered by native tests"
+    },
+    "core-conformance/xAI OAuth matches the shared vectors": {
+      "waived": "pure input/output mapping checked against shared vectors in both languages"
+    },
+    "credential-refresh/Single-flight credential refresh": {
+      "links": [
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt noOldGrantAfterChange invariant tlc main=Before",
+          "expect": "fails",
+          "definition": "3ab599dcb4ede132"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt noOldGrantAfterChange invariant tlc main=CredentialRefresh",
+          "expect": "holds",
+          "definition": "3ab599dcb4ede132"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt noOldGrantAfterChange invariant tlc main=NoRecheckBefore",
+          "expect": "fails",
+          "definition": "3ab599dcb4ede132"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt noStaleOverwrite invariant tlc main=Before",
+          "expect": "fails",
+          "definition": "52fb5047a7fd8342"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt noStaleOverwrite invariant tlc main=CredentialRefresh",
+          "expect": "holds",
+          "definition": "52fb5047a7fd8342"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt noStaleOverwrite invariant tlc main=NoRecheckAfter",
+          "expect": "fails",
+          "definition": "52fb5047a7fd8342"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt singleSpend invariant tlc main=Before",
+          "expect": "fails",
+          "definition": "fadac77fc85bb7eb"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt singleSpend invariant tlc main=CredentialRefresh",
+          "expect": "holds",
+          "definition": "fadac77fc85bb7eb"
+        },
+        {
+          "link": "quint formal/models/CredentialRefresh.qnt singleSpend invariant tlc main=NoLock",
+          "expect": "fails",
+          "definition": "fadac77fc85bb7eb"
+        }
+      ]
+    },
+    "local-runtimes/Local ChatGPT runtime uses the official plan flow safely": {
+      "waived": "protocol checks covered by native tests including adversarial cases"
+    },
+    "local-runtimes/Local Claude runtime signs in and refreshes safely": {
+      "waived": "protocol checks covered by native tests"
+    },
+    "local-runtimes/Local Gemini runtime hands images only the access token": {
+      "waived": "covered by native tests"
+    },
+    "local-runtimes/Local Grok runtime spends each grant once": {
+      "waived": "process-lock serialization covered by native concurrency tests"
+    },
+    "local-runtimes/Local runtimes keep tokens out of browser storage": {
+      "waived": "structural property enforced by an AST lint rule with failing and passing fixtures"
+    },
+    "local-runtimes/On-device MLX runs only on Apple silicon through its helper": {
+      "waived": "helper protocol covered by native tests against a fake helper; Metal generation is smoke-tested on a real Mac"
+    },
+    "react-ui/Sign-in and settings components render only declared, controlled methods": {
+      "waived": "rendering covered by native server-render tests"
+    },
+    "request-pacing/Busy providers cool down with plain messages": {
+      "waived": "finite decision table checked against the shared conformance vectors in both languages"
+    },
+    "request-pacing/Foreground requests come first": {
+      "links": [
+        {
+          "link": "quint formal/models/RequestPacer.qnt backgroundWithinWidth invariant tlc main=NoWidthGate",
+          "expect": "fails",
+          "definition": "b2641189c4212ed7"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt backgroundWithinWidth invariant tlc main=RequestPacer",
+          "expect": "holds",
+          "definition": "b2641189c4212ed7"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt fifoBackground invariant tlc main=LifoQueue",
+          "expect": "fails",
+          "definition": "c08fa39329e0617b"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt fifoBackground invariant tlc main=RequestPacer",
+          "expect": "holds",
+          "definition": "c08fa39329e0617b"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt noBackgroundStartDuringForeground invariant tlc main=Before",
+          "expect": "fails",
+          "definition": "c7b23e753467af64"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt noBackgroundStartDuringForeground invariant tlc main=RequestPacer",
+          "expect": "holds",
+          "definition": "c7b23e753467af64"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt noStrandedWaiter invariant tlc main=NoResumeOnForegroundFinish",
+          "expect": "fails",
+          "definition": "d1c1ca277589bbcc"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt noStrandedWaiter invariant tlc main=RequestPacer",
+          "expect": "holds",
+          "definition": "d1c1ca277589bbcc"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt oneNarrowAtATime invariant tlc main=NoWidthGate",
+          "expect": "fails",
+          "definition": "83758c50e668777d"
+        },
+        {
+          "link": "quint formal/models/RequestPacer.qnt oneNarrowAtATime invariant tlc main=RequestPacer",
+          "expect": "holds",
+          "definition": "83758c50e668777d"
+        }
+      ]
+    },
+    "server-relays/The ciphertext relay dials only opted-in destinations": {
+      "waived": "destination allowlist covered by native tests"
+    },
+    "server-relays/The Claude token relay forwards only allowlisted grants": {
+      "waived": "request validation is a finite allowlist covered by native tests"
+    },
+    "server-relays/The device-code broker returns bounded safe answers": {
+      "waived": "input validation covered by native tests"
+    },
+    "server-relays/Website identity is identity-only": {
+      "waived": "claim validation covered by native tests over each claim"
+    },
+    "vendoring/The local ChatGPT example bridge returns only safe output": {
+      "waived": "covered by native tests and a strict typecheck"
+    },
+    "vendoring/Vendoring exports a pinned commit reproducibly": {
+      "waived": "file-system effects covered by native tests in temporary repositories"
+    }
+  },
+  "review": {
+    "architecture/Browser packages never import Node built-ins": {
+      "intent": "b7261f7089a5a71c",
+      "tests": [
+        "project rule: browser packages never import Node built-ins",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation eslint.config.mjs",
+        "Test-source lint/project-rules.test.mjs"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "architecture/Package boundaries follow the dependency direction": {
+      "intent": "733bfc9b1e3419ac",
+      "tests": [
+        "boundary check: package imports follow the AEL forbids, including type-only imports",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation .ael/system.k",
+        "Test-source lint/boundaries.test.mjs"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-providers/Chat streams send the token only to the provider and redact echoes": {
+      "intent": "5bf9b07b3424b179",
+      "tests": [
+        "chat cancels provider stream when consumer stops early",
+        "chat streams text, reasoning and usage, and sends the token only to the provider",
+        "chat surfaces a provider refusal with its status and redacts an echoed credential",
+        "classifyProviderError sorts failures and never returns provider text",
+        "model discovery redacts credentials echoed in provider errors",
+        "orderServices lists subscriptions first, then OpenRouter, Groq, Hugging Face, and a site order wins",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/providers/src/catalog.ts",
+        "Implementation packages/providers/src/chat.ts",
+        "Implementation packages/providers/src/endpoints.ts",
+        "Implementation packages/providers/src/index.ts",
+        "Implementation packages/providers/src/order.ts",
+        "Implementation packages/providers/src/providers.ts",
+        "Implementation packages/providers/src/sse.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-providers/Claude browser adapter uses the plan token boundary": {
+      "intent": "c2d49fafd6c054d9",
+      "tests": [
+        "Claude plan calls go through the host tunnel when given one; API keys stay on fetch",
+        "a 401 from /messages forces one refresh and one retry; a second 401 surfaces",
+        "a paused host refuses encoded subscription credentials",
+        "claudeTokenRelayFetch posts the same body to the host path and refuses other URLs and unsafe paths",
+        "completeClaudeSignIn rejects bad pastes, wrong state, expired attempts and upstream failures with fixed text",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/providers/src/claude-sign-in.ts",
+        "Implementation packages/providers/src/claude.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-providers/Gemini browser adapter keeps the key in a header": {
+      "intent": "845a42605c031a8f",
+      "tests": [
+        "Gemini maps its invalid-key 400 to a 401 the UI reads as auth, for both calls",
+        "Gemini redacts the key from an error sent inside the stream",
+        "Gemini request body: roles, system, search and the key only in a header",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "shared vectors: streams"
+      ],
+      "bindings": [
+        "Implementation packages/providers/src/gemini.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-providers/Grok browser adapter sends only the access token": {
+      "intent": "382af50fd4187757",
+      "tests": [
+        "Grok plan calls go to the Grok CLI endpoint through the host tunnel; API keys stay on api.x.ai",
+        "Grok web search reads the stored response back when the stream drops mid-run",
+        "grok() listModels retries a 401 once but never a 403; API keys are never refreshed",
+        "grok() sends only the access token, never the encoded record",
+        "refreshGrokCredential posts the conformance refresh request with exactly the two form headers",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "subscription accessToken never overwrites a credential that changed meanwhile"
+      ],
+      "bindings": [
+        "Implementation packages/providers/src/grok-sign-in.ts",
+        "Implementation packages/providers/src/xai-responses.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-providers/OAuth sign-in adapters check state and redact secrets": {
+      "intent": "ed0f5fda8ac5d253",
+      "tests": [
+        "Hugging Face OAuth errors redact code and refresh token",
+        "OpenRouter PKCE exchange rejects redirects and redacts code and verifier errors",
+        "OpenRouter session exchange keeps its credential out of localStorage",
+        "complete() rejects a callback whose state does not match the stored transaction",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/providers/src/huggingface-sign-in.ts",
+        "Implementation packages/providers/src/openrouter-sign-in.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-providers/On-device bridges dispatch only in opted-in native runtimes": {
+      "intent": "1632e0e05a8a1ac5",
+      "tests": [
+        "bridge readiness is rechecked before each dispatch",
+        "browser and server runtimes cannot dispatch even when a bridge is injected",
+        "host exceptions are sanitized while AbortError remains recognizable",
+        "models and events flow through a live bridge without a credential argument",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/providers/src/on-device.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-tls/The engine build is reproducible and pinned": {
+      "intent": "52183ebdc7cb3935",
+      "tests": [
+        "engine manifest matches the reviewed sources and outputs, and a tampered engine fails",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation lint/rust-panic-rule.mjs",
+        "Implementation packages/browser-tls/scripts/build-engine.sh",
+        "Implementation packages/browser-tls/scripts/verify-engine.mjs",
+        "Implementation scripts/verify-engine.mjs"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "browser-tls/The relay carries only ciphertext to reviewed destinations": {
+      "intent": "60f24e7defa9606e",
+      "tests": [
+        "claude token route validates; every other platform.claude.com shape is rejected before any network use",
+        "claude-api allows only Messages and the model list on api.anthropic.com",
+        "cookie session ticket request stays same-origin and does not forward provider credentials",
+        "grok-api allows only Responses, chat completions and the model list on the Grok CLI endpoint",
+        "relay 503 uses generic configurable copy and never includes its response body",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "request plaintext follows the verified TLS signal; abort closes the stream and frees TLS state",
+        "xai refresh route validates; every other auth.x.ai shape is rejected before any network use"
+      ],
+      "bindings": [
+        "Implementation packages/browser-tls/engine/motive_browser_tls.d.ts",
+        "Implementation packages/browser-tls/engine/motive_browser_tls.js",
+        "Implementation packages/browser-tls/engine/motive_browser_tls_bg.wasm.d.ts",
+        "Implementation packages/browser-tls/rust/src/lib.rs",
+        "Implementation packages/browser-tls/src/http-stream.ts",
+        "Implementation packages/browser-tls/src/index.ts",
+        "Implementation packages/browser-tls/src/transport.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "chatgpt-adapter/ChatGPT plan calls go browser-direct to OpenAI": {
+      "intent": "eea3a779a1eca4f2",
+      "tests": [
+        "complete: refuses a wrong paste, a wrong nonce, a missing plan grant and a reset registration",
+        "errors: plan limits read plainly and never carry the provider's own text",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "stream: a 401 refreshes once and retries; a dead grant asks to reconnect",
+        "stream: goes straight to api.openai.com with a plan-shaped body"
+      ],
+      "bindings": [
+        "Implementation packages/codex/src/plan.ts",
+        "Implementation packages/codex/src/responses.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "chatgpt-adapter/ChatGPT sign-in offers the code path first with the official fallback": {
+      "intent": "1bd3b1aabe67ffa8",
+      "tests": [
+        "chatgpt lists the code sign-in first and the official sign-in as the fallback",
+        "chatgpt sends each credential to the adapter that made it",
+        "chatgpt stays available through the official path when the relay is off",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "stream: an echoed credential is refused"
+      ],
+      "bindings": [
+        "Implementation packages/codex/src/chatgpt.ts",
+        "Implementation packages/codex/src/index.ts",
+        "Implementation packages/codex/src/provider.ts",
+        "Implementation packages/codex/src/sign-in.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "command-palette/Command palette stays provider-free": {
+      "intent": "45a3c27d0f0893d7",
+      "tests": [
+        "project rule: command palette stays provider-free",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation eslint.config.mjs",
+        "Test-source lint/project-rules.test.mjs"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "command-palette/The palette ranks, navigates and asks predictably": {
+      "intent": "f0551ea06174bf44",
+      "tests": [
+        "a failed ask restores the question with the error; closing aborts an ask in flight",
+        "async sources debounce, abort stale lookups, cap rows, skip duplicates, and land after local matches",
+        "generated styles are current and every token has a fallback",
+        "open shortcut: ⌘K or Ctrl+K only, not with Shift/Option, repeats, or IME composition",
+        "ranker tiers: exact > prefix > word prefix > substring > initials > typo; no match is -1",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "the classic script defines ByosCommands with every export and a working controller"
+      ],
+      "bindings": [
+        "Implementation packages/commands/build-classic.mjs",
+        "Implementation packages/commands/build-styles.mjs",
+        "Implementation packages/commands/src/ai.ts",
+        "Implementation packages/commands/src/command.ts",
+        "Implementation packages/commands/src/controller.ts",
+        "Implementation packages/commands/src/dom.ts",
+        "Implementation packages/commands/src/index.ts",
+        "Implementation packages/commands/src/keys.ts",
+        "Implementation packages/commands/src/rank.ts",
+        "Implementation packages/commands/src/registry.ts",
+        "Implementation packages/commands/src/strings.ts",
+        "Implementation packages/commands/src/styles.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "core-conformance/Claude OAuth matches the shared vectors": {
+      "intent": "73e8b48d15360286",
+      "tests": [
+        "PKCE challenge and authorize URL match the vectors",
+        "pasted code: a state from another attempt",
+        "refresh failures classify like the vectors",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testPastedCodesMatch",
+        "testTokenResponsesAndRefreshFailuresMatch",
+        "token request bodies match the vectors"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/claude-oauth.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/ClaudeOAuth.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "core-conformance/Credential modes filter providers": {
+      "intent": "8f1858268fc4b86e",
+      "tests": [
+        "assertCredentialAllowed refuses a key in subscription mode with fixed text",
+        "providers filter per credential mode as the conformance vectors say",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testProviderFiltering",
+        "testRequireRefusesDisallowedCredentials",
+        "the first option is the default and an unknown saved key falls back to it"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/credential-mode.ts",
+        "Implementation packages/core/src/sign-in-choice.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/CredentialMode.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/SignInChoice.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/SignInMethod.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "core-conformance/Link health and text polish follow the shared vectors": {
+      "intent": "40b3a0d3bf158fb1",
+      "tests": [
+        "a trimmed answer is never empty when the input was not",
+        "degenerate repetition is trimmed per the shared vectors",
+        "model ids read as the names people say",
+        "offline fallback follows the vectors",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testPolicyMatchesTheVectors",
+        "testRepetitionTrimMatchesTheVectors"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/link-health.ts",
+        "Implementation packages/core/src/model-names.ts",
+        "Implementation packages/core/src/repetition.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/LinkHealth.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/ModelNames.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/RepetitionTrim.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "core-conformance/Request bodies and streams follow the shared vectors": {
+      "intent": "20a1eff326b92dd3",
+      "tests": [
+        "ChatGPT bodies follow the shared vectors",
+        "ChatGPT streams follow the shared vectors",
+        "Claude bodies follow the shared vectors",
+        "effort: saved choice only while supported, then recommendation, then provider default",
+        "model cache drops junk ids and a stale list keeps the user selection",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testBackendRequestCarriesAccountAndCodexHeaders",
+        "testChatGPTStreamsMatchTheVectors",
+        "testConcurrentRefreshesShareOneRequest",
+        "testStreamsRunTheSharedVectors",
+        "testTheKeyTravelsOnlyInTheHeader"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/chatgpt-responses.ts",
+        "Implementation packages/core/src/claude-request.ts",
+        "Implementation packages/core/src/codex-client.ts",
+        "Implementation packages/core/src/effort.ts",
+        "Implementation packages/core/src/index.ts",
+        "Implementation packages/core/src/model-catalog.ts",
+        "Implementation packages/core/src/provider.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/ChatGPTOAuth.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/ChatGPTResponses.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/ClaudeRequest.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/CodexOAuth.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/GeminiAPI.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/GeminiClient.swift",
+        "Implementation packages/core/swift/Sources/ByosCore/TokenStore.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "core-conformance/The vault separates sites and forgets replaced grants": {
+      "intent": "8ef3e4c989fd1cd3",
+      "tests": [
+        "clearing a sign-in also forgets its refresh grant",
+        "replacing a sign-in removes its previous refresh grant and preserves old state on write failure",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "storage-backed helpers reject unscoped prefixes",
+        "vault keeps Motive-compatible keys and separates sites by prefix"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/credential-vault.ts",
+        "Implementation packages/core/src/storage.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "core-conformance/xAI OAuth matches the shared vectors": {
+      "intent": "b79359b05be443f9",
+      "tests": [
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testPollAndRefreshClassificationMatch",
+        "testRequestsMatch",
+        "xAI poll errors and refresh failures classify per the conformance vectors",
+        "xAI request builders produce the conformance requests"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/xai-oauth.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/XAIOAuth.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "credential-refresh/Single-flight credential refresh": {
+      "intent": "5bac50592e3c3d02",
+      "tests": [
+        "createCredentialRefresher runs one refresh for parallel callers and never overwrites a newer credential",
+        "one canceled inference stops waiting without aborting a shared credential refresh",
+        "parallel streams share one refresh with navigator.locks",
+        "refresh never overwrites a credential changed while request is in flight",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "trace replay: CredentialRefresh model traces match createCredentialRefresher"
+      ],
+      "bindings": [
+        "Caller packages/codex/src/plan.ts",
+        "Caller packages/codex/src/provider.ts",
+        "Caller packages/providers/src/claude.ts",
+        "Caller packages/providers/src/grok-sign-in.ts",
+        "Implementation packages/core/src/refresh-lock.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/CredentialRefresh.qnt aebcf61fc578d317aa4b0f92b507fb35fda3e08d701a0edfbc1ed98a9d719a40"
+      ]
+    },
+    "local-runtimes/Local ChatGPT runtime uses the official plan flow safely": {
+      "intent": "5321236199a58a22",
+      "tests": [
+        "credentials split across output deltas are rejected before matching progress is emitted",
+        "protected-store failure is redacted and never falls back to a file",
+        "provider errors do not disclose body contents and credential-bearing fetches reject redirects",
+        "rejects an invalid signature even when key ID and identity claims match",
+        "rejects callback wrong state before code exchange",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "separate instances serialize refresh rotation and persist latest complete record"
+      ],
+      "bindings": [
+        "Implementation packages/chatgpt-local/src/errors.ts",
+        "Implementation packages/chatgpt-local/src/http.ts",
+        "Implementation packages/chatgpt-local/src/index.ts",
+        "Implementation packages/chatgpt-local/src/oauth.ts",
+        "Implementation packages/chatgpt-local/src/storage.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "local-runtimes/Local Claude runtime signs in and refreshes safely": {
+      "intent": "9d1fb1f3fcfc6f4c",
+      "tests": [
+        "API failures map to codes without leaking text",
+        "a 401 followed by a rejected refresh requires sign-in and clears the tokens",
+        "an expired token refreshes with the rotated replacement; a rejected refresh requires sign-in",
+        "loopback rejects a wrong state",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/claude-local/src/errors.ts",
+        "Implementation packages/claude-local/src/index.ts",
+        "Implementation packages/claude-local/src/oauth.ts",
+        "Implementation packages/claude-local/src/storage.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "local-runtimes/Local Gemini runtime hands images only the access token": {
+      "intent": "fd9df74356250065",
+      "tests": [
+        "a wrong code is refused with fixed text",
+        "an image run gets only the access token, refreshes a near-expired sign-in first, and returns only real images",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "sign-in documents: a stand-in carries no refresh or identity token; images are sniffed"
+      ],
+      "bindings": [
+        "Implementation packages/gemini-local/src/errors.ts",
+        "Implementation packages/gemini-local/src/index.ts",
+        "Implementation packages/gemini-local/src/storage.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "local-runtimes/Local Grok runtime spends each grant once": {
+      "intent": "e561db90faad346f",
+      "tests": [
+        "a rotated grant is persisted even when the caller cancels mid-refresh",
+        "concurrent callers serialize on the process lock and spend one grant",
+        "refresh 400/401 deletes the tokens and reconnects; other failures keep a valid token",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "run retries once on a 401 with a forced refresh, never on other statuses or twice"
+      ],
+      "bindings": [
+        "Implementation packages/grok-local/src/device.ts",
+        "Implementation packages/grok-local/src/errors.ts",
+        "Implementation packages/grok-local/src/index.ts",
+        "Implementation packages/grok-local/src/storage.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "local-runtimes/Local runtimes keep tokens out of browser storage": {
+      "intent": "deab7ed61d682950",
+      "tests": [
+        "project rule: local runtimes keep tokens out of browser storage",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation eslint.config.mjs",
+        "Test-source lint/project-rules.test.mjs"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "local-runtimes/On-device MLX runs only on Apple silicon through its helper": {
+      "intent": "d098583dea1de0d7",
+      "tests": [
+        "a crashed helper fails the request and restarts on the next call",
+        "aborting a generation cancels it in the helper",
+        "download reports clamped progress; bad ids never reach the helper",
+        "nothing is emitted that must be taken back",
+        "off Apple silicon nothing is offered and nothing is spawned",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/mlx-local/scripts/build-bridge.sh",
+        "Implementation packages/mlx-local/scripts/smoke.mjs",
+        "Implementation packages/mlx-local/src/index.ts",
+        "Implementation packages/mlx-local/src/shape.ts",
+        "Implementation packages/mlx-local/swift/Sources/ByosMLX/Engine.swift",
+        "Implementation packages/mlx-local/swift/Sources/ByosMLX/Hub.swift",
+        "Implementation packages/mlx-local/swift/Sources/ByosMLX/Policy.swift",
+        "Implementation packages/mlx-local/swift/Sources/byos-mlx/main.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "react-ui/Sign-in and settings components render only declared, controlled methods": {
+      "intent": "1610e76bf580dc94",
+      "tests": [
+        "AiConnectPanel in subscription mode hides key forms and drops key-only services",
+        "AiConnectPanel never renders a declared method that has no controller",
+        "CommandPaletteProvider renders its children and a closed, labelled dialog",
+        "PasteCodeSignIn awaiting-code has a labelled password input, a hint, and an alert for errors",
+        "PasteCodeSignIn list layout: icon Back, one button, lock note, switch and drill-in rows, no boxes or expanders",
+        "generated CSS is up to date with its source",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/react/src/AiAccountSettings.tsx",
+        "Implementation packages/react/src/AiConnectPanel.tsx",
+        "Implementation packages/react/src/AiPill.tsx",
+        "Implementation packages/react/src/AiProviderPicker.tsx",
+        "Implementation packages/react/src/AiQuickSettingsPanel.tsx",
+        "Implementation packages/react/src/AnchoredMenu.tsx",
+        "Implementation packages/react/src/ChatGPTMark.tsx",
+        "Implementation packages/react/src/CommandPalette.tsx",
+        "Implementation packages/react/src/CredentialModePicker.tsx",
+        "Implementation packages/react/src/DeviceCodeSignIn.tsx",
+        "Implementation packages/react/src/DialogCloseButton.tsx",
+        "Implementation packages/react/src/ModelEffortPicker.tsx",
+        "Implementation packages/react/src/PasteCodeSignIn.tsx",
+        "Implementation packages/react/src/SearchableSelect.tsx",
+        "Implementation packages/react/src/SettingsList.tsx",
+        "Implementation packages/react/src/SignInWithChatGPT.tsx",
+        "Implementation packages/react/src/build-css.py",
+        "Implementation packages/react/src/hooks.ts",
+        "Implementation packages/react/src/icons.tsx",
+        "Implementation packages/react/src/index.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "request-pacing/Busy providers cool down with plain messages": {
+      "intent": "4ba1d1c2eaf6aa6d",
+      "tests": [
+        "background requests are never retried and stop during any cooldown",
+        "cooldowns end, and a shorter one never cuts a longer one short",
+        "providerErrorMessage matches every vector and never returns the raw body",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testCooldownsEndAndAreNeverCutShort",
+        "testDecisionsMatchTheVectors",
+        "the busy policy matches the vectors"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/provider-busy.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/ProviderBusy.swift"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "request-pacing/Foreground requests come first": {
+      "intent": "6e33c500247c9365",
+      "tests": [
+        "foreground never waits, and run releases its slot on failure",
+        "pacer holds background work while a foreground request runs",
+        "pacer lets wider work run several at once",
+        "pacer runs background work one at a time by default, in order",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "testBackgroundRunsOneAtATimeByDefault",
+        "testBackgroundWaitsWhileForegroundRuns",
+        "trace replay: RequestPacer model traces match the production pacer"
+      ],
+      "bindings": [
+        "Implementation packages/core/src/request-pacer.ts",
+        "Implementation packages/core/swift/Sources/ByosCore/RequestPacer.swift"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/RequestPacer.qnt 37163864ae1b683397036a2f3fccdb3b9f89692fc6acfb48233bf59d21b52f95"
+      ]
+    },
+    "server-relays/The ciphertext relay dials only opted-in destinations": {
+      "intent": "d1591181472b3059",
+      "tests": [
+        "a session reader exception returns a generic 503 without leaking its error",
+        "a ticket issued for auth cannot open the claude-auth tunnel",
+        "claude-api is opt-in and dials only api.anthropic.com",
+        "default relay serves only auth and responses; xai-auth is rejected for tickets and upgrades",
+        "grok-api is opt-in and dials only cli-chat-proxy.grok.com",
+        "relay basePath rejects external URLs, traversal, separators, and URL suffixes at construction",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation packages/server/src/codex-relay.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "server-relays/The Claude token relay forwards only allowlisted grants": {
+      "intent": "96ba580fb1d8b592",
+      "tests": [
+        "exchanges and refreshes through the fixed endpoint, re-serializing only the validated grant",
+        "maps upstream outcomes without echoing upstream text",
+        "rate limits per key, globally, and bounds the bucket table; windows reset",
+        "rejects in the documented order before any upstream call",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "the router serves status and token, with no-store headers and no logging"
+      ],
+      "bindings": [
+        "Implementation packages/server/src/claude-token-relay.ts",
+        "Implementation packages/server/src/index.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "server-relays/The device-code broker returns bounded safe answers": {
+      "intent": "8e45c3e81bf48892",
+      "tests": [
+        "device-code start returns safe errors instead of provider bodies or network details",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "verification links require bounded credential-free HTTPS URLs, including the complete URL",
+        "zero provider interval retains the safe three-second polling floor"
+      ],
+      "bindings": [
+        "Implementation packages/server/src/device-code-broker.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "server-relays/Website identity is identity-only": {
+      "intent": "315fb0913e4b28ed",
+      "tests": [
+        "callback consumes state atomically and rejects wrong browser, wrong state, replay, expiry, and callback URL",
+        "callback returns only verified identity and never exposes OAuth access or refresh tokens",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml",
+        "website identity remains disabled until an approved client and exact callback are configured"
+      ],
+      "bindings": [
+        "Implementation packages/server/src/chatgpt-website-identity.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "vendoring/The local ChatGPT example bridge returns only safe output": {
+      "intent": "9adb1da0a24d97b8",
+      "tests": [
+        "bridge does not expose unexpected client error text",
+        "bridge preserves actionable usage-limit errors without forwarding raw messages",
+        "local UI bridge protects mutations and only returns completed safe output",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation examples/chatgpt-local/server.mjs",
+        "Implementation examples/react/main.tsx"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "vendoring/Vendoring exports a pinned commit reproducibly": {
+      "intent": "c1b50ed88461689a",
+      "tests": [
+        "Node-only packages vendor normally but cannot replace a browser bundle",
+        "SHA-pinned package vendoring includes transitive dependencies and rewrites local paths",
+        "canonical path checks reject output or revision paths aliased into source",
+        "ignored and dirty worktree files never enter the pinned source export",
+        "independent pinned exports produce byte-identical bundles without temporary paths",
+        "report: reports/junit/browser-tls.xml",
+        "report: reports/junit/chatgpt-local.xml",
+        "report: reports/junit/claude-local.xml",
+        "report: reports/junit/codex.xml",
+        "report: reports/junit/commands.xml",
+        "report: reports/junit/core.xml",
+        "report: reports/junit/gemini-local.xml",
+        "report: reports/junit/grok-local.xml",
+        "report: reports/junit/lint.xml",
+        "report: reports/junit/mlx-local.xml",
+        "report: reports/junit/providers.xml",
+        "report: reports/junit/react.xml",
+        "report: reports/junit/scripts.xml",
+        "report: reports/junit/server.xml",
+        "report: reports/junit/swift-core.xml"
+      ],
+      "bindings": [
+        "Implementation scripts/vendor.mjs"
+      ],
+      "bounds": [],
+      "models": []
+    }
+  }
+}

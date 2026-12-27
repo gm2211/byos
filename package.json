@@ -11,8 +11,9 @@
   ],
   "scripts": {
     "build": "npm run build -w @byos/core -w @byos/commands -w @byos/providers -w @byos/browser-tls -w @byos/codex -w @byos/react -w @byos/server -w @byos/chatgpt-local -w @byos/claude-local -w @byos/grok-local -w @byos/gemini-local -w @byos/mlx-local",
-    "test": "npm run test -w @byos/core -w @byos/commands -w @byos/providers -w @byos/browser-tls -w @byos/codex -w @byos/react -w @byos/server -w @byos/chatgpt-local -w @byos/claude-local -w @byos/grok-local -w @byos/gemini-local -w @byos/mlx-local && node --test scripts/*.test.mjs",
+    "test": "npm run test -w @byos/core -w @byos/commands -w @byos/providers -w @byos/browser-tls -w @byos/codex -w @byos/react -w @byos/server -w @byos/chatgpt-local -w @byos/claude-local -w @byos/grok-local -w @byos/gemini-local -w @byos/mlx-local && mkdir -p reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit/scripts.xml scripts/*.test.mjs",
     "check": "npm run test && node scripts/verify-engine.mjs && npm run check:example",
+    "lint": "eslint . && ruff check . && shellcheck packages/browser-tls/scripts/*.sh packages/mlx-local/scripts/*.sh && mkdir -p reports/junit && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit/lint.xml lint/*.test.mjs",
     "vendor": "node scripts/vendor.mjs",
     "example": "npm run build -w @byos/core -w @byos/react && vite examples/react --host 127.0.0.1 --port 5184",
     "check:example": "tsc --noEmit --jsx react-jsx --module ESNext --moduleResolution Bundler --target ES2022 --lib ES2022,DOM --strict --esModuleInterop --skipLibCheck examples/react/main.tsx",
@@ -21,9 +22,14 @@
     "example:chatgpt": "npm run build -w @byos/chatgpt-local -w @byos/claude-local && node examples/chatgpt-local/server.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "esbuild": "0.28.2",
-    "vite": "8.1.6",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.1.6"
   }
 }

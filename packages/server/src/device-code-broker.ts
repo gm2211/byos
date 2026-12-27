@@ -81,7 +81,7 @@ interface Throttle {
 
 const DEVICE_CODE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 // Device codes are opaque provider strings; accept URL-safe printable ones of sane length.
-const ATTEMPT_ID_PATTERN = /^[A-Za-z0-9._~+\/=-]{8,512}$/;
+const ATTEMPT_ID_PATTERN = /^[A-Za-z0-9._~+/=-]{8,512}$/;
 
 export function isDeviceCodeAttemptId(value: unknown): value is string {
   return typeof value === 'string' && ATTEMPT_ID_PATTERN.test(value);

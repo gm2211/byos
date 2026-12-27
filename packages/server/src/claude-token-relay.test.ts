@@ -106,9 +106,8 @@ test('rate limits per key, globally, and bounds the bucket table; windows reset'
   assert.deepEqual([ok, limited], [300, 10]);
 
   const many = setup({ now: () => clock });
-  let rejected = 0;
   const all = await Promise.all(Array.from({ length: 10_050 }, (_, i) => many.relay.handle(request(exchange, { address: `a${i}` }))));
-  rejected = all.filter(result => result.status === 429).length;
+  const rejected = all.filter(result => result.status === 429).length;
   assert.ok(rejected > 0);
 });
 

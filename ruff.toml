@@ -1,0 +1,7 @@
+# Python here is a small build helper (packages/react/src/build-css.py).
+target-version = "py39"
+line-length = 160
+extend-exclude = ["formal", ".specify", ".ael"]
+
+[lint]
+select = ["E", "F", "W", "B", "I", "UP", "SIM"]

@@ -131,9 +131,7 @@ public enum RepetitionTrim {
         }
 
         let chunks = splitIntoSentenceChunks(text)
-        let nonBlank = chunks.enumerated().compactMap { _, chunk -> SentenceChunk? in
-            normalizeSentence(chunk.text).isEmpty ? nil : chunk
-        }
+        let nonBlank = chunks.filter { !normalizeSentence($0.text).isEmpty }
         guard nonBlank.count >= 3 else { return (text, false) }
         let normalized = nonBlank.map { normalizeSentence($0.text) }
 

@@ -1,0 +1,4 @@
+# Tests trap on malformed bundled vectors: a crash there is a test failure.
+disabled_rules:
+  - force_cast
+  - force_try

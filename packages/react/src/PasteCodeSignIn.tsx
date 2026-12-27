@@ -109,7 +109,10 @@ export type PasteCodeSignInProps = {
 };
 
 export function PasteCodeSignIn(props: PasteCodeSignInProps) {
-  if (props.layout === 'list') return <ListPasteCodeSignIn {...props}/>;
+  return props.layout === 'list' ? <ListPasteCodeSignIn {...props}/> : <StackedPasteCodeSignIn {...props}/>;
+}
+
+function StackedPasteCodeSignIn(props: PasteCodeSignInProps) {
   const s = { ...defaultPasteCodeStrings(props.providerName), ...props.strings };
   const { status } = props;
   const available = props.available ?? true;

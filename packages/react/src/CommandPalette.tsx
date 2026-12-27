@@ -118,6 +118,8 @@ export function CommandPaletteProvider({ children, sources, ask, strings, render
     if (opener?.isConnected && !opener.closest('dialog[open]')) opener.focus();
   }, [state.open]);
 
+  // Keyed on the overrides' contents: `text` and `strings` are new objects on every render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const context = useMemo(() => ({ registry, controller, strings: text }), [registry, controller, JSON.stringify(strings ?? {})]);
 
   return <PaletteContext.Provider value={context}>
@@ -231,6 +233,8 @@ function PaletteRow({ id, index, command, selected, header, showTag, renderIcon,
  */
 export function useCommands(source: CommandSource, deps: readonly unknown[]): void {
   const { registry } = usePaletteContext();
+  // The caller owns `deps`; `source` is re-read when they or its id change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => registry.register(source), [registry, source.id, ...deps]);
 }
 

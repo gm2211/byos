@@ -1,0 +1,652 @@
+{
+  "zones": [
+    {
+      "target": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.browser_tls must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "from": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "message": "component.browser_tls must not depend on component.chatgpt_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "from": [
+        "packages/claude-local/src/**"
+      ],
+      "message": "component.browser_tls must not depend on component.claude_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "from": [
+        "packages/grok-local/src/**"
+      ],
+      "message": "component.browser_tls must not depend on component.grok_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "from": [
+        "packages/gemini-local/src/**"
+      ],
+      "message": "component.browser_tls must not depend on component.gemini_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "from": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "message": "component.browser_tls must not depend on component.mlx_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.chatgpt_local must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "from": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "message": "component.chatgpt_local must not depend on component.browser_tls (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "from": [
+        "packages/codex/src/**"
+      ],
+      "message": "component.chatgpt_local must not depend on component.codex (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.chatgpt_local must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.chatgpt_local must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/claude-local/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.claude_local must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/claude-local/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.claude_local must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/claude-local/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.claude_local must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/codex/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.codex must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/codex/src/**"
+      ],
+      "from": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "message": "component.codex must not depend on component.chatgpt_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/codex/src/**"
+      ],
+      "from": [
+        "packages/claude-local/src/**"
+      ],
+      "message": "component.codex must not depend on component.claude_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/codex/src/**"
+      ],
+      "from": [
+        "packages/grok-local/src/**"
+      ],
+      "message": "component.codex must not depend on component.grok_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/codex/src/**"
+      ],
+      "from": [
+        "packages/gemini-local/src/**"
+      ],
+      "message": "component.codex must not depend on component.gemini_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/codex/src/**"
+      ],
+      "from": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "message": "component.codex must not depend on component.mlx_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/core/src/**"
+      ],
+      "message": "component.commands must not depend on component.core (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/providers/src/**"
+      ],
+      "message": "component.commands must not depend on component.providers (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "message": "component.commands must not depend on component.browser_tls (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/codex/src/**"
+      ],
+      "message": "component.commands must not depend on component.codex (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.commands must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.commands must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "message": "component.commands must not depend on component.chatgpt_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/claude-local/src/**"
+      ],
+      "message": "component.commands must not depend on component.claude_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/grok-local/src/**"
+      ],
+      "message": "component.commands must not depend on component.grok_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/gemini-local/src/**"
+      ],
+      "message": "component.commands must not depend on component.gemini_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "from": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "message": "component.commands must not depend on component.mlx_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.core must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/providers/src/**"
+      ],
+      "message": "component.core must not depend on component.providers (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/browser-tls/engine/**",
+        "packages/browser-tls/scripts/**",
+        "packages/browser-tls/src/**"
+      ],
+      "message": "component.core must not depend on component.browser_tls (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/codex/src/**"
+      ],
+      "message": "component.core must not depend on component.codex (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.core must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.core must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "message": "component.core must not depend on component.chatgpt_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/claude-local/src/**"
+      ],
+      "message": "component.core must not depend on component.claude_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/grok-local/src/**"
+      ],
+      "message": "component.core must not depend on component.grok_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/gemini-local/src/**"
+      ],
+      "message": "component.core must not depend on component.gemini_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/core/src/**"
+      ],
+      "from": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "message": "component.core must not depend on component.mlx_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/gemini-local/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.gemini_local must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/gemini-local/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.gemini_local must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/gemini-local/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.gemini_local must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/grok-local/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.grok_local must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/grok-local/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.grok_local must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/grok-local/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.grok_local must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.mlx_local must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.mlx_local must not depend on component.react (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.mlx_local must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/providers/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.providers must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/providers/src/**"
+      ],
+      "from": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "message": "component.providers must not depend on component.chatgpt_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/providers/src/**"
+      ],
+      "from": [
+        "packages/claude-local/src/**"
+      ],
+      "message": "component.providers must not depend on component.claude_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/providers/src/**"
+      ],
+      "from": [
+        "packages/grok-local/src/**"
+      ],
+      "message": "component.providers must not depend on component.grok_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/providers/src/**"
+      ],
+      "from": [
+        "packages/gemini-local/src/**"
+      ],
+      "message": "component.providers must not depend on component.gemini_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/providers/src/**"
+      ],
+      "from": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "message": "component.providers must not depend on component.mlx_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/react/src/**"
+      ],
+      "from": [
+        "packages/server/src/**"
+      ],
+      "message": "component.react must not depend on component.server (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/react/src/**"
+      ],
+      "from": [
+        "packages/chatgpt-local/src/**"
+      ],
+      "message": "component.react must not depend on component.chatgpt_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/react/src/**"
+      ],
+      "from": [
+        "packages/claude-local/src/**"
+      ],
+      "message": "component.react must not depend on component.claude_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/react/src/**"
+      ],
+      "from": [
+        "packages/grok-local/src/**"
+      ],
+      "message": "component.react must not depend on component.grok_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/react/src/**"
+      ],
+      "from": [
+        "packages/gemini-local/src/**"
+      ],
+      "message": "component.react must not depend on component.gemini_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/react/src/**"
+      ],
+      "from": [
+        "packages/mlx-local/scripts/**",
+        "packages/mlx-local/src/**"
+      ],
+      "message": "component.react must not depend on component.mlx_local (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/server/src/**"
+      ],
+      "from": [
+        "packages/commands/*.mjs",
+        "packages/commands/src/**"
+      ],
+      "message": "component.server must not depend on component.commands (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/server/src/**"
+      ],
+      "from": [
+        "packages/providers/src/**"
+      ],
+      "message": "component.server must not depend on component.providers (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/server/src/**"
+      ],
+      "from": [
+        "packages/codex/src/**"
+      ],
+      "message": "component.server must not depend on component.codex (.ael). Run ael contract <file>."
+    },
+    {
+      "target": [
+        "packages/server/src/**"
+      ],
+      "from": [
+        "packages/react/src/**"
+      ],
+      "message": "component.server must not depend on component.react (.ael). Run ael contract <file>."
+    }
+  ]
+}

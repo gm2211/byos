@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { createServer, type IncomingMessage } from 'node:http';
+import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import test from 'node:test';
-import express from 'express';
 import { WebSocket } from 'ws';
 import { createCodexRelay } from '../dist/codex-relay.js';
 

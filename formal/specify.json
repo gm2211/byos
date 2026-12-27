@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "architecture": {
+    "required": true,
+    "tool": "ael",
+    "requireNegativeControl": true,
+    "allowCoverageRegression": false,
+    "waiver": {
+      "reason": "AEL 0.3.0 cannot parse Swift or shell. The unsupported sources are the Swift parity code in packages/core/swift, the MLX helper in packages/mlx-local/swift and two build shell scripts; SwiftLint and ShellCheck run on them in CI and their behavior is bound to requirements with native tests.",
+      "reviewedBy": "Claude agent (adoption PR); pending gm2211 review"
+    }
+  },
+  "policy": "strict",
+  "testReports": [
+    "reports/junit/browser-tls.xml",
+    "reports/junit/chatgpt-local.xml",
+    "reports/junit/claude-local.xml",
+    "reports/junit/codex.xml",
+    "reports/junit/commands.xml",
+    "reports/junit/core.xml",
+    "reports/junit/gemini-local.xml",
+    "reports/junit/grok-local.xml",
+    "reports/junit/mlx-local.xml",
+    "reports/junit/providers.xml",
+    "reports/junit/react.xml",
+    "reports/junit/server.xml",
+    "reports/junit/scripts.xml",
+    "reports/junit/lint.xml",
+    "reports/junit/swift-core.xml"
+  ],
+  "reviewRecords": "openspec/reviews",
+  "linters": {
+    "required": true
+  },
+  "ratchet": {
+    "floor": "strict"
+  }
+}

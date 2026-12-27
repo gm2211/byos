@@ -11,6 +11,7 @@ async function fixture(t: { after(fn: () => unknown): void }, over: Partial<Clau
   const directory = await mkdtemp(join(tmpdir(), 'byos-claude-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   let saved: string | null = null, clock = 1_000_000, authorization!: URL;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- recorded request bodies are asserted field by field
   const c = { tokenBodies: [] as Record<string, string>[], api: [] as { url: string; headers: Record<string, string>; body: any }[], tokenStatus: 200, models: [{ id: 'claude-sonnet-5-5', display_name: 'Claude Sonnet 5.5' }, { id: 'claude-haiku-4-5' }], sse: '', callback: true };
   const sse = (events: object[]) => events.map(e => `event: x\ndata: ${JSON.stringify(e)}\n\n`).join('');
   c.sse = sse([
