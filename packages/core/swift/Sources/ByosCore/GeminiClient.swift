@@ -1,7 +1,7 @@
+// Apple only: Foundation's URLSession elsewhere never calls this client's per-task delegate, so a
+// request would wait forever.
+#if canImport(Darwin)
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 /// Talks to Gemini (Google AI) with the person's own API key: no CLI, no Mac and no server in between.
 /// The key goes only in the `x-goog-api-key` header and only to `generativelanguage.googleapis.com`;
@@ -334,3 +334,4 @@ final class GeminiCall: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         }
     }
 }
+#endif
