@@ -15,7 +15,6 @@ keeping unrelated consumer files, refuse to let a Node-only package replace a br
 output paths aliased into the source, and produce byte-identical bundles for the same pin.
 
 - Implementation: scripts/vendor.mjs
-- Formal: none (file-system effects covered by native tests in temporary repositories)
 - Verify: test ignored and dirty worktree files never enter the pinned source export
 - Verify: test SHA-pinned package vendoring includes transitive dependencies and rewrites local paths
 - Verify: test Node-only packages vendor normally but cannot replace a browser bundle
@@ -35,7 +34,6 @@ SHALL typecheck against the published packages.
 
 - Implementation: examples/chatgpt-local/server.mjs
 - Implementation: examples/react/main.tsx
-- Formal: none (covered by native tests and a strict typecheck)
 - Verify: test local UI bridge protects mutations and only returns completed safe output
 - Verify: test bridge does not expose unexpected client error text
 - Verify: test bridge preserves actionable usage-limit errors without forwarding raw messages

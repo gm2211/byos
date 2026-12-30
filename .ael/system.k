@@ -50,6 +50,7 @@ ael.Component("core") {
     title = "Core"
     statement = "Holds the browser-owned credential vault, provider protocol constants and catalogs, with Swift parity sources."
     forbids = [
+        ael.Forbid(ref.component("node_builtins")) { per = [ref.decision("browser_no_node_builtins")] },
         ael.Forbid(ref.component("commands")) { per = [ref.decision("core_is_base")] },
         ael.Forbid(ref.component("providers")) { per = [ref.decision("core_is_base")] },
         ael.Forbid(ref.component("browser_tls")) { per = [ref.decision("core_is_base")] },
@@ -68,6 +69,7 @@ ael.Component("commands") {
     title = "Command palette"
     statement = "Provides the framework-free command palette without credentials or provider calls."
     forbids = [
+        ael.Forbid(ref.component("node_builtins")) { per = [ref.decision("browser_no_node_builtins")] },
         ael.Forbid(ref.component("core")) { per = [ref.decision("commands_no_providers")] },
         ael.Forbid(ref.component("providers")) { per = [ref.decision("commands_no_providers")] },
         ael.Forbid(ref.component("browser_tls")) { per = [ref.decision("commands_no_providers")] },
@@ -86,6 +88,7 @@ ael.Component("providers") {
     title = "Browser providers"
     statement = "Adapts provider sign-in and inference for the browser."
     forbids = [
+        ael.Forbid(ref.component("node_builtins")) { per = [ref.decision("browser_no_node_builtins")] },
         ael.Forbid(ref.component("server")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("chatgpt_local")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("claude_local")) { per = [ref.decision("browser_no_node")] },
@@ -100,6 +103,7 @@ ael.Component("browser_tls") {
     title = "Browser TLS"
     statement = "Runs verified TLS in the browser over a ciphertext-only relay."
     forbids = [
+        ael.Forbid(ref.component("node_builtins")) { per = [ref.decision("browser_no_node_builtins")] },
         ael.Forbid(ref.component("server")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("chatgpt_local")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("claude_local")) { per = [ref.decision("browser_no_node")] },
@@ -114,6 +118,7 @@ ael.Component("codex") {
     title = "Codex adapter"
     statement = "Signs in to ChatGPT from the browser and runs Codex or official plan requests."
     forbids = [
+        ael.Forbid(ref.component("node_builtins")) { per = [ref.decision("browser_no_node_builtins")] },
         ael.Forbid(ref.component("server")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("chatgpt_local")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("claude_local")) { per = [ref.decision("browser_no_node")] },
@@ -128,6 +133,7 @@ ael.Component("react") {
     title = "React bindings"
     statement = "Renders provider settings, pickers and the command palette for React hosts."
     forbids = [
+        ael.Forbid(ref.component("node_builtins")) { per = [ref.decision("browser_no_node_builtins")] },
         ael.Forbid(ref.component("server")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("chatgpt_local")) { per = [ref.decision("browser_no_node")] },
         ael.Forbid(ref.component("claude_local")) { per = [ref.decision("browser_no_node")] },
@@ -206,6 +212,12 @@ ael.Component("mlx_local") {
     uses = [ref.component("core_specifier"), ref.component("providers_specifier")]
 }
 
+ael.Component("package_build") {
+    title = "Package build tooling"
+    statement = "Node build and verification scripts that ship beside browser packages (palette bundles and styles, the TLS engine build and verifier). They run in Node at build time and are never bundled for the browser."
+}
+impl.Bind(ref.component("package_build")) { owns = [impl.glob("packages/commands/*.mjs"), impl.glob("packages/browser-tls/scripts/**")] }
+
 ael.Component("scripts") {
     title = "Repository scripts and tooling"
     statement = "Vendor pinned packages into consumers and verify the TLS engine."
@@ -218,9 +230,9 @@ ael.Component("examples") {
 }
 
 impl.Bind(ref.component("core")) { owns = [impl.glob("packages/core/src/**"), impl.glob("packages/core/swift/**")] }
-impl.Bind(ref.component("commands")) { owns = [impl.glob("packages/commands/src/**"), impl.glob("packages/commands/*.mjs")] }
+impl.Bind(ref.component("commands")) { owns = [impl.glob("packages/commands/src/**")] }
 impl.Bind(ref.component("providers")) { owns = [impl.glob("packages/providers/src/**")] }
-impl.Bind(ref.component("browser_tls")) { owns = [impl.glob("packages/browser-tls/src/**"), impl.glob("packages/browser-tls/scripts/**"), impl.glob("packages/browser-tls/engine/**"), impl.glob("packages/browser-tls/rust/**")] }
+impl.Bind(ref.component("browser_tls")) { owns = [impl.glob("packages/browser-tls/src/**"), impl.glob("packages/browser-tls/engine/**"), impl.glob("packages/browser-tls/rust/**")] }
 impl.Bind(ref.component("codex")) { owns = [impl.glob("packages/codex/src/**")] }
 impl.Bind(ref.component("react")) { owns = [impl.glob("packages/react/src/**")] }
 impl.Bind(ref.component("server")) { owns = [impl.glob("packages/server/src/**")] }
@@ -318,3 +330,17 @@ ael.Component("mlx_local_specifier") {
     parent = ref.component("mlx_local")
 }
 impl.Bind(ref.component("mlx_local_specifier")) { packages = ["@byos/mlx-local"] }
+
+ael.Decision("browser_no_node_builtins") {
+    title = "Browser packages never import Node built-ins"
+    statement = "Production sources of the browser packages must not import a Node built-in module."
+    rationale = "These packages ship in browser bundles; a Node built-in breaks the bundle or pulls host-only behavior into the page."
+    governs = [ref.component("core"), ref.component("commands"), ref.component("providers"), ref.component("browser_tls"), ref.component("codex"), ref.component("react")]
+}
+
+ael.Component("node_builtins") {
+    title = "Node built-in modules"
+    statement = "The Node.js standard library, available only to Node-local runtimes, the server package and tooling."
+    external = True
+}
+impl.Bind(ref.component("node_builtins")) { packages = ["node:assert", "node:assert/strict", "node:async_hooks", "node:buffer", "node:child_process", "node:cluster", "node:crypto", "node:dgram", "node:dns", "node:dns/promises", "node:events", "node:fs", "node:fs/promises", "node:http", "node:http2", "node:https", "node:inspector", "node:module", "node:net", "node:os", "node:path", "node:perf_hooks", "node:process", "node:querystring", "node:readline", "node:stream", "node:string_decoder", "node:timers", "node:timers/promises", "node:tls", "node:tty", "node:url", "node:util", "node:v8", "node:vm", "node:worker_threads", "node:zlib", "assert", "assert/strict", "async_hooks", "buffer", "child_process", "cluster", "crypto", "dgram", "dns", "dns/promises", "events", "fs", "fs/promises", "http", "http2", "https", "inspector", "module", "net", "os", "path", "perf_hooks", "process", "querystring", "readline", "stream", "string_decoder", "timers", "timers/promises", "tls", "tty", "url", "util", "v8", "vm", "worker_threads", "zlib"] }

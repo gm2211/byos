@@ -16,7 +16,6 @@ No production source in `@byos/chatgpt-local`, `@byos/claude-local`, `@byos/grok
 
 - Implementation: eslint.config.mjs
 - Test-source: lint/project-rules.test.mjs
-- Formal: none (structural property enforced by an AST lint rule with failing and passing fixtures)
 - Verify: test project rule: local runtimes keep tokens out of browser storage
 
 #### Scenario: A runtime touches localStorage
@@ -37,7 +36,6 @@ redirects, and streamed text SHALL be filtered for credentials before any progre
 - Implementation: packages/chatgpt-local/src/http.ts
 - Implementation: packages/chatgpt-local/src/storage.ts
 - Implementation: packages/chatgpt-local/src/errors.ts
-- Formal: none (protocol checks covered by native tests including adversarial cases)
 - Verify: test rejects an invalid signature even when key ID and identity claims match
 - Verify: test rejects callback wrong state before code exchange
 - Verify: test protected-store failure is redacted and never falls back to a file
@@ -61,7 +59,6 @@ provider text.
 - Implementation: packages/claude-local/src/oauth.ts
 - Implementation: packages/claude-local/src/storage.ts
 - Implementation: packages/claude-local/src/errors.ts
-- Formal: none (protocol checks covered by native tests)
 - Verify: test loopback rejects a wrong state
 - Verify: test an expired token refreshes with the rotated replacement; a rejected refresh requires sign-in
 - Verify: test a 401 followed by a rejected refresh requires sign-in and clears the tokens
@@ -83,7 +80,6 @@ cancels, delete tokens on a 400/401 refresh and keep a valid token on other fail
 - Implementation: packages/grok-local/src/device.ts
 - Implementation: packages/grok-local/src/storage.ts
 - Implementation: packages/grok-local/src/errors.ts
-- Formal: none (process-lock serialization covered by native concurrency tests)
 - Verify: test concurrent callers serialize on the process lock and spend one grant
 - Verify: test a rotated grant is persisted even when the caller cancels mid-refresh
 - Verify: test refresh 400/401 deletes the tokens and reconnects; other failures keep a valid token
@@ -103,7 +99,6 @@ and map failures to fixed reasons.
 - Implementation: packages/gemini-local/src/index.ts
 - Implementation: packages/gemini-local/src/storage.ts
 - Implementation: packages/gemini-local/src/errors.ts
-- Formal: none (covered by native tests)
 - Verify: test a wrong code is refused with fixed text
 - Verify: test an image run gets only the access token, refreshes a near-expired sign-in first, and returns only real images
 - Verify: test sign-in documents: a stand-in carries no refresh or identity token; images are sniffed
@@ -128,7 +123,6 @@ answer and reasoning without emitting anything it must take back.
 - Implementation: packages/mlx-local/swift/Sources/ByosMLX/Hub.swift
 - Implementation: packages/mlx-local/swift/Sources/ByosMLX/Policy.swift
 - Implementation: packages/mlx-local/swift/Sources/byos-mlx/main.swift
-- Formal: none (helper protocol covered by native tests against a fake helper; Metal generation is smoke-tested on a real Mac)
 - Verify: test off Apple silicon nothing is offered and nothing is spawned
 - Verify: test download reports clamped progress; bad ids never reach the helper
 - Verify: test aborting a generation cancels it in the helper

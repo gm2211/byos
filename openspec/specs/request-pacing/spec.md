@@ -19,6 +19,7 @@ request SHALL resume them. A request that throws SHALL still release its slot.
 Known limit: a wider background request may start next to a width-1 request already running; the
 model records this as `backgroundWithinEveryWidth` failing.
 
+- Invariant: yes
 - Implementation: packages/core/src/request-pacer.ts
 - Implementation: packages/core/swift/Sources/ByosCore/RequestPacer.swift
 - Formal: quint formal/models/RequestPacer.qnt noBackgroundStartDuringForeground main=RequestPacer
@@ -53,7 +54,6 @@ from the shared vectors and SHALL NOT include the provider's raw response body.
 
 - Implementation: packages/core/src/provider-busy.ts
 - Implementation: packages/core/swift/Sources/ByosCore/ProviderBusy.swift
-- Formal: none (finite decision table checked against the shared conformance vectors in both languages)
 - Verify: test the busy policy matches the vectors
 - Verify: test providerErrorMessage matches every vector and never returns the raw body
 - Verify: test background requests are never retried and stop during any cooldown

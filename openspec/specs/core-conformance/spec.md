@@ -17,7 +17,6 @@ request bodies, keep only the reviewed token-response fields and classify refres
 
 - Implementation: packages/core/src/claude-oauth.ts
 - Implementation: packages/core/swift/Sources/ByosCore/ClaudeOAuth.swift
-- Formal: none (pure input/output mapping checked against shared vectors in both languages)
 - Verify: test PKCE challenge and authorize URL match the vectors
 - Verify: test pasted code: a state from another attempt
 - Verify: test token request bodies match the vectors
@@ -38,7 +37,6 @@ parse token and device responses and classify poll errors and refresh failures a
 
 - Implementation: packages/core/src/xai-oauth.ts
 - Implementation: packages/core/swift/Sources/ByosCore/XAIOAuth.swift
-- Formal: none (pure input/output mapping checked against shared vectors in both languages)
 - Verify: test xAI request builders produce the conformance requests
 - Verify: test xAI poll errors and refresh failures classify per the conformance vectors
 - Verify: test testRequestsMatch
@@ -68,7 +66,6 @@ turn error codes and empty answers into fixed sentences as the shared vectors sa
 - Implementation: packages/core/swift/Sources/ByosCore/GeminiAPI.swift
 - Implementation: packages/core/swift/Sources/ByosCore/GeminiClient.swift
 - Implementation: packages/core/swift/Sources/ByosCore/TokenStore.swift
-- Formal: none (pure input/output mapping checked against shared vectors in both languages)
 - Verify: test Claude bodies follow the shared vectors
 - Verify: test ChatGPT bodies follow the shared vectors
 - Verify: test ChatGPT streams follow the shared vectors
@@ -96,7 +93,6 @@ SHALL fall back to the first option when unknown.
 - Implementation: packages/core/swift/Sources/ByosCore/CredentialMode.swift
 - Implementation: packages/core/swift/Sources/ByosCore/SignInChoice.swift
 - Implementation: packages/core/swift/Sources/ByosCore/SignInMethod.swift
-- Formal: none (finite mode table checked against shared vectors in both languages)
 - Verify: test providers filter per credential mode as the conformance vectors say
 - Verify: test assertCredentialAllowed refuses a key in subscription mode with fixed text
 - Verify: test the first option is the default and an unknown saved key falls back to it
@@ -116,7 +112,6 @@ sign-in is cleared or replaced, and roll back when storage refuses a write.
 
 - Implementation: packages/core/src/credential-vault.ts
 - Implementation: packages/core/src/storage.ts
-- Formal: none (storage state transitions covered by native tests)
 - Verify: test vault keeps Motive-compatible keys and separates sites by prefix
 - Verify: test storage-backed helpers reject unscoped prefixes
 - Verify: test clearing a sign-in also forgets its refresh grant
@@ -139,7 +134,6 @@ names people say, as the shared vectors say.
 - Implementation: packages/core/swift/Sources/ByosCore/LinkHealth.swift
 - Implementation: packages/core/swift/Sources/ByosCore/RepetitionTrim.swift
 - Implementation: packages/core/swift/Sources/ByosCore/ModelNames.swift
-- Formal: none (pure functions checked against shared vectors in both languages)
 - Verify: test offline fallback follows the vectors
 - Verify: test degenerate repetition is trimmed per the shared vectors
 - Verify: test a trimmed answer is never empty when the input was not

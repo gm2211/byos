@@ -24,7 +24,6 @@ plaintext fallback.
 - Implementation: packages/browser-tls/engine/motive_browser_tls.js
 - Implementation: packages/browser-tls/engine/motive_browser_tls.d.ts
 - Implementation: packages/browser-tls/engine/motive_browser_tls_bg.wasm.d.ts
-- Formal: none (protocol allowlists are exercised end to end through the engine by native tests)
 - Verify: test request plaintext follows the verified TLS signal; abort closes the stream and frees TLS state
 - Verify: test cookie session ticket request stays same-origin and does not forward provider credentials
 - Verify: test relay 503 uses generic configurable copy and never includes its response body
@@ -49,7 +48,6 @@ outside tests, apart from the one reviewed infallible TLS 1.3 configuration call
 - Implementation: packages/browser-tls/scripts/verify-engine.mjs
 - Implementation: scripts/verify-engine.mjs
 - Implementation: lint/rust-panic-rule.mjs
-- Formal: none (build provenance is a hash comparison; panics are a Clippy rule run in CI)
 - Verify: test engine manifest matches the reviewed sources and outputs, and a tampered engine fails
 
 #### Scenario: A source edit without a rebuild

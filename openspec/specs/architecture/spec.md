@@ -11,11 +11,15 @@ keep Node-only code out of browser bundles and keep `@byos/core` the dependency-
 
 No production source in `@byos/core`, `@byos/commands`, `@byos/providers`, `@byos/browser-tls`,
 `@byos/codex` or `@byos/react` SHALL import a Node built-in module (`node:*`, `fs`, `http`, `crypto`
-and the like). An ESLint `no-restricted-imports` rule enforces this.
+and the like). Build scripts beside a package (`packages/commands/*.mjs`, `packages/browser-tls/scripts/`)
+run in Node and are outside this rule. An ESLint `no-restricted-imports` rule and the AEL forbid on
+`node_builtins` in `.ael/system.k` enforce this.
 
+- Invariant: yes
+- Formal: ael .ael
 - Implementation: eslint.config.mjs
+- Implementation: .ael/system.k
 - Test-source: lint/project-rules.test.mjs
-- Formal: none (structural property enforced by an AST lint rule with failing and passing fixtures)
 - Verify: test project rule: browser packages never import Node built-ins
 
 #### Scenario: A browser package imports fs
@@ -30,6 +34,7 @@ and the like). An ESLint `no-restricted-imports` rule enforces this.
 adapter packages, and the local runtimes SHALL NOT depend on the UI packages or the server. The AEL
 model in `.ael/system.k` declares these forbids and its negative control injects a forbidden import.
 
+- Invariant: yes
 - Implementation: .ael/system.k
 - Test-source: lint/boundaries.test.mjs
 - Formal: ael .ael

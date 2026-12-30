@@ -3,7 +3,6 @@
     {
       "target": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "from": [
@@ -14,7 +13,6 @@
     {
       "target": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "from": [
@@ -25,7 +23,6 @@
     {
       "target": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "from": [
@@ -36,7 +33,6 @@
     {
       "target": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "from": [
@@ -47,7 +43,6 @@
     {
       "target": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "from": [
@@ -58,7 +53,6 @@
     {
       "target": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "from": [
@@ -72,7 +66,6 @@
         "packages/chatgpt-local/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.chatgpt_local must not depend on component.commands (.ael). Run ael contract <file>."
@@ -83,7 +76,6 @@
       ],
       "from": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "message": "component.chatgpt_local must not depend on component.browser_tls (.ael). Run ael contract <file>."
@@ -120,7 +112,6 @@
         "packages/claude-local/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.claude_local must not depend on component.commands (.ael). Run ael contract <file>."
@@ -200,7 +191,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -210,7 +200,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -220,19 +209,16 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "message": "component.commands must not depend on component.browser_tls (.ael). Run ael contract <file>."
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -242,7 +228,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -252,7 +237,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -262,7 +246,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -272,7 +255,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -282,7 +264,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -292,7 +273,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -302,7 +282,6 @@
     },
     {
       "target": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "from": [
@@ -316,7 +295,6 @@
         "packages/core/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.core must not depend on component.commands (.ael). Run ael contract <file>."
@@ -336,7 +314,6 @@
       ],
       "from": [
         "packages/browser-tls/engine/**",
-        "packages/browser-tls/scripts/**",
         "packages/browser-tls/src/**"
       ],
       "message": "component.core must not depend on component.browser_tls (.ael). Run ael contract <file>."
@@ -419,7 +396,6 @@
         "packages/gemini-local/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.gemini_local must not depend on component.commands (.ael). Run ael contract <file>."
@@ -447,7 +423,6 @@
         "packages/grok-local/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.grok_local must not depend on component.commands (.ael). Run ael contract <file>."
@@ -476,7 +451,6 @@
         "packages/mlx-local/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.mlx_local must not depend on component.commands (.ael). Run ael contract <file>."
@@ -616,7 +590,6 @@
         "packages/server/src/**"
       ],
       "from": [
-        "packages/commands/*.mjs",
         "packages/commands/src/**"
       ],
       "message": "component.server must not depend on component.commands (.ael). Run ael contract <file>."

@@ -2,76 +2,31 @@
   "version": 2,
   "requirements": {
     "architecture/Browser packages never import Node built-ins": {
-      "waived": "structural property enforced by an AST lint rule with failing and passing fixtures"
+      "links": [
+        {
+          "link": "ael .ael",
+          "expect": "holds",
+          "definition": "tree:014de9b14e353b17"
+        }
+      ]
     },
     "architecture/Package boundaries follow the dependency direction": {
       "links": [
         {
           "link": "ael .ael",
           "expect": "holds",
-          "definition": "tree:ba07ab81cc6fc0d5"
+          "definition": "tree:014de9b14e353b17"
         }
       ]
-    },
-    "browser-providers/Chat streams send the token only to the provider and redact echoes": {
-      "waived": "covered by native tests with synthetic credentials"
-    },
-    "browser-providers/Claude browser adapter uses the plan token boundary": {
-      "waived": "covered by native tests; shared refresh is modeled under Single-flight credential refresh"
-    },
-    "browser-providers/Gemini browser adapter keeps the key in a header": {
-      "waived": "pure mapping checked against shared vectors"
-    },
-    "browser-providers/Grok browser adapter sends only the access token": {
-      "waived": "covered by native tests; shared refresh is modeled under Single-flight credential refresh"
-    },
-    "browser-providers/OAuth sign-in adapters check state and redact secrets": {
-      "waived": "covered by native tests"
-    },
-    "browser-providers/On-device bridges dispatch only in opted-in native runtimes": {
-      "waived": "covered by native tests"
-    },
-    "browser-tls/The engine build is reproducible and pinned": {
-      "waived": "build provenance is a hash comparison; panics are a Clippy rule run in CI"
-    },
-    "browser-tls/The relay carries only ciphertext to reviewed destinations": {
-      "waived": "protocol allowlists are exercised end to end through the engine by native tests"
-    },
-    "chatgpt-adapter/ChatGPT plan calls go browser-direct to OpenAI": {
-      "waived": "protocol checks covered by native tests"
-    },
-    "chatgpt-adapter/ChatGPT sign-in offers the code path first with the official fallback": {
-      "waived": "dispatch table covered by native tests"
     },
     "command-palette/Command palette stays provider-free": {
       "links": [
         {
           "link": "ael .ael",
           "expect": "holds",
-          "definition": "tree:ba07ab81cc6fc0d5"
+          "definition": "tree:014de9b14e353b17"
         }
       ]
-    },
-    "command-palette/The palette ranks, navigates and asks predictably": {
-      "waived": "ranking and key handling covered by native tests"
-    },
-    "core-conformance/Claude OAuth matches the shared vectors": {
-      "waived": "pure input/output mapping checked against shared vectors in both languages"
-    },
-    "core-conformance/Credential modes filter providers": {
-      "waived": "finite mode table checked against shared vectors in both languages"
-    },
-    "core-conformance/Link health and text polish follow the shared vectors": {
-      "waived": "pure functions checked against shared vectors in both languages"
-    },
-    "core-conformance/Request bodies and streams follow the shared vectors": {
-      "waived": "pure input/output mapping checked against shared vectors in both languages"
-    },
-    "core-conformance/The vault separates sites and forgets replaced grants": {
-      "waived": "storage state transitions covered by native tests"
-    },
-    "core-conformance/xAI OAuth matches the shared vectors": {
-      "waived": "pure input/output mapping checked against shared vectors in both languages"
     },
     "credential-refresh/Single-flight credential refresh": {
       "links": [
@@ -121,30 +76,6 @@
           "definition": "fadac77fc85bb7eb"
         }
       ]
-    },
-    "local-runtimes/Local ChatGPT runtime uses the official plan flow safely": {
-      "waived": "protocol checks covered by native tests including adversarial cases"
-    },
-    "local-runtimes/Local Claude runtime signs in and refreshes safely": {
-      "waived": "protocol checks covered by native tests"
-    },
-    "local-runtimes/Local Gemini runtime hands images only the access token": {
-      "waived": "covered by native tests"
-    },
-    "local-runtimes/Local Grok runtime spends each grant once": {
-      "waived": "process-lock serialization covered by native concurrency tests"
-    },
-    "local-runtimes/Local runtimes keep tokens out of browser storage": {
-      "waived": "structural property enforced by an AST lint rule with failing and passing fixtures"
-    },
-    "local-runtimes/On-device MLX runs only on Apple silicon through its helper": {
-      "waived": "helper protocol covered by native tests against a fake helper; Metal generation is smoke-tested on a real Mac"
-    },
-    "react-ui/Sign-in and settings components render only declared, controlled methods": {
-      "waived": "rendering covered by native server-render tests"
-    },
-    "request-pacing/Busy providers cool down with plain messages": {
-      "waived": "finite decision table checked against the shared conformance vectors in both languages"
     },
     "request-pacing/Foreground requests come first": {
       "links": [
@@ -199,29 +130,11 @@
           "definition": "83758c50e668777d"
         }
       ]
-    },
-    "server-relays/The ciphertext relay dials only opted-in destinations": {
-      "waived": "destination allowlist covered by native tests"
-    },
-    "server-relays/The Claude token relay forwards only allowlisted grants": {
-      "waived": "request validation is a finite allowlist covered by native tests"
-    },
-    "server-relays/The device-code broker returns bounded safe answers": {
-      "waived": "input validation covered by native tests"
-    },
-    "server-relays/Website identity is identity-only": {
-      "waived": "claim validation covered by native tests over each claim"
-    },
-    "vendoring/The local ChatGPT example bridge returns only safe output": {
-      "waived": "covered by native tests and a strict typecheck"
-    },
-    "vendoring/Vendoring exports a pinned commit reproducibly": {
-      "waived": "file-system effects covered by native tests in temporary repositories"
     }
   },
   "review": {
     "architecture/Browser packages never import Node built-ins": {
-      "intent": "b7261f7089a5a71c",
+      "intent": "87cc54383301c116",
       "tests": [
         "project rule: browser packages never import Node built-ins",
         "report: reports/junit/browser-tls.xml",
@@ -241,11 +154,13 @@
         "report: reports/junit/swift-core.xml"
       ],
       "bindings": [
+        "Implementation .ael/system.k",
         "Implementation eslint.config.mjs",
         "Test-source lint/project-rules.test.mjs"
       ],
       "bounds": [],
-      "models": []
+      "models": [],
+      "invariant": true
     },
     "architecture/Package boundaries follow the dependency direction": {
       "intent": "733bfc9b1e3419ac",
@@ -272,7 +187,8 @@
         "Test-source lint/boundaries.test.mjs"
       ],
       "bounds": [],
-      "models": []
+      "models": [],
+      "invariant": true
     },
     "browser-providers/Chat streams send the token only to the provider and redact echoes": {
       "intent": "5bf9b07b3424b179",
@@ -616,7 +532,8 @@
         "Test-source lint/project-rules.test.mjs"
       ],
       "bounds": [],
-      "models": []
+      "models": [],
+      "invariant": true
     },
     "command-palette/The palette ranks, navigates and asks predictably": {
       "intent": "f0551ea06174bf44",
@@ -904,7 +821,8 @@
       "bounds": [],
       "models": [
         "formal/models/CredentialRefresh.qnt aebcf61fc578d317aa4b0f92b507fb35fda3e08d701a0edfbc1ed98a9d719a40"
-      ]
+      ],
+      "invariant": true
     },
     "local-runtimes/Local ChatGPT runtime uses the official plan flow safely": {
       "intent": "5321236199a58a22",
@@ -1214,7 +1132,8 @@
       "bounds": [],
       "models": [
         "formal/models/RequestPacer.qnt 37163864ae1b683397036a2f3fccdb3b9f89692fc6acfb48233bf59d21b52f95"
-      ]
+      ],
+      "invariant": true
     },
     "server-relays/The ciphertext relay dials only opted-in destinations": {
       "intent": "d1591181472b3059",

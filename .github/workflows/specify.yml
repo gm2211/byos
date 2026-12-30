@@ -51,9 +51,9 @@ jobs:
     # push gate-run records to refs/notes/specify-gate; the gate job itself keeps a read-only token.
     permissions:
       contents: write
-    uses: gm2211/specify/.github/workflows/formal.yml@v0.15.3
+    uses: gm2211/specify/.github/workflows/formal.yml@v0.16.0
     with:
-      specify-ref: v0.15.3
+      specify-ref: v0.16.0
       test-reports-artifact: test-reports
       test-reports-path: reports
   comment:
@@ -61,4 +61,4 @@ jobs:
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       pull-requests: write
-    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.15.3
+    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.16.0
