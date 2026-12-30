@@ -19,7 +19,6 @@ fallback.
 - Implementation: packages/codex/src/sign-in.ts
 - Implementation: packages/codex/src/provider.ts
 - Implementation: packages/codex/src/index.ts
-- Formal: none (dispatch table covered by native tests)
 - Verify: test chatgpt lists the code sign-in first and the official sign-in as the fallback
 - Verify: test chatgpt stays available through the official path when the relay is off
 - Verify: test chatgpt sends each credential to the adapter that made it
@@ -39,7 +38,6 @@ errors SHALL read plainly and never carry the provider's text.
 
 - Implementation: packages/codex/src/plan.ts
 - Implementation: packages/codex/src/responses.ts
-- Formal: none (protocol checks covered by native tests)
 - Verify: test complete: refuses a wrong paste, a wrong nonce, a missing plan grant and a reset registration
 - Verify: test stream: goes straight to api.openai.com with a plan-shaped body
 - Verify: test stream: a 401 refreshes once and retries; a dead grant asks to reconnect

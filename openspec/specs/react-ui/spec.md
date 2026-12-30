@@ -35,7 +35,6 @@ SHALL have a fallback.
 - Implementation: packages/react/src/icons.tsx
 - Implementation: packages/react/src/index.ts
 - Implementation: packages/react/src/build-css.py
-- Formal: none (rendering covered by native server-render tests)
 - Verify: test AiConnectPanel never renders a declared method that has no controller
 - Verify: test AiConnectPanel in subscription mode hides key forms and drops key-only services
 - Verify: test PasteCodeSignIn awaiting-code has a labelled password input, a hint, and an alert for errors

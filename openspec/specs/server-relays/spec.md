@@ -17,7 +17,6 @@ with no-store headers and SHALL NOT log.
 
 - Implementation: packages/server/src/claude-token-relay.ts
 - Implementation: packages/server/src/index.ts
-- Formal: none (request validation is a finite allowlist covered by native tests)
 - Verify: test exchanges and refreshes through the fixed endpoint, re-serializing only the validated grant
 - Verify: test rejects in the documented order before any upstream call
 - Verify: test rate limits per key, globally, and bounds the bucket table; windows reset
@@ -38,7 +37,6 @@ another. Base paths SHALL reject external URLs and traversal at construction, an
 failures SHALL return a generic 503.
 
 - Implementation: packages/server/src/codex-relay.ts
-- Formal: none (destination allowlist covered by native tests)
 - Verify: test default relay serves only auth and responses; xai-auth is rejected for tickets and upgrades
 - Verify: test a ticket issued for auth cannot open the claude-auth tunnel
 - Verify: test claude-api is opt-in and dials only api.anthropic.com
@@ -58,7 +56,6 @@ lifetimes, and credential-free HTTPS verification links, keep a safe polling flo
 errors instead of provider bodies or network details.
 
 - Implementation: packages/server/src/device-code-broker.ts
-- Formal: none (input validation covered by native tests)
 - Verify: test device-code start returns safe errors instead of provider bodies or network details
 - Verify: test verification links require bounded credential-free HTTPS URLs, including the complete URL
 - Verify: test zero provider interval retains the safe three-second polling floor
@@ -76,7 +73,6 @@ endpoint, SHALL consume state atomically, validate every ID-token claim and retu
 identity. It SHALL NOT expose OAuth access or refresh tokens and does not grant plan use.
 
 - Implementation: packages/server/src/chatgpt-website-identity.ts
-- Formal: none (claim validation covered by native tests over each claim)
 - Verify: test website identity remains disabled until an approved client and exact callback are configured
 - Verify: test callback returns only verified identity and never exposes OAuth access or refresh tokens
 - Verify: test callback consumes state atomically and rejects wrong browser, wrong state, replay, expiry, and callback URL

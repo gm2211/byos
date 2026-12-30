@@ -22,6 +22,7 @@ jobs:
         with:
           name: reports-node
           path: reports/
+          overwrite: true
   swift-tests:
     runs-on: macos-26
     steps:
@@ -36,6 +37,7 @@ jobs:
         with:
           name: reports-swift
           path: reports/
+          overwrite: true
   test-reports:
     needs: [node-tests, swift-tests]
     if: always()
@@ -45,15 +47,17 @@ jobs:
         with:
           name: test-reports
           pattern: reports-*
+          # A rerun of a failed or cancelled test job merges again into the same name.
+          overwrite: true
   formal:
     needs: test-reports
     # contents: write lets the reusable workflow's separate `records` job (which runs no project code)
     # push gate-run records to refs/notes/specify-gate; the gate job itself keeps a read-only token.
     permissions:
       contents: write
-    uses: gm2211/specify/.github/workflows/formal.yml@v0.15.3
+    uses: gm2211/specify/.github/workflows/formal.yml@v0.16.0
     with:
-      specify-ref: v0.15.3
+      specify-ref: v0.16.0
       test-reports-artifact: test-reports
       test-reports-path: reports
   comment:
@@ -61,4 +65,4 @@ jobs:
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       pull-requests: write
-    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.15.3
+    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.16.0

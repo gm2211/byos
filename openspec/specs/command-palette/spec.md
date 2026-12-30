@@ -12,6 +12,7 @@ carries no credentials and imports no provider package.
 No source in `packages/commands/src` SHALL import `@byos/core` or any other `@byos/*` provider
 package. An ESLint `no-restricted-imports` rule and the AEL forbids in `.ael/system.k` enforce this.
 
+- Invariant: yes
 - Implementation: eslint.config.mjs
 - Test-source: lint/project-rules.test.mjs
 - Formal: ael .ael
@@ -42,7 +43,6 @@ expose every export.
 - Implementation: packages/commands/src/index.ts
 - Implementation: packages/commands/build-classic.mjs
 - Implementation: packages/commands/build-styles.mjs
-- Formal: none (ranking and key handling covered by native tests)
 - Verify: test ranker tiers: exact > prefix > word prefix > substring > initials > typo; no match is -1
 - Verify: test open shortcut: ⌘K or Ctrl+K only, not with Shift/Option, repeats, or IME composition
 - Verify: test a failed ask restores the question with the error; closing aborts an ask in flight

@@ -16,6 +16,7 @@ provider answers, it SHALL re-read the vault. If the stored credential changed, 
 newer credential (or ask to reconnect when it was removed) and SHALL NOT send the old grant or save
 the response. A caller that aborts SHALL stop waiting without cancelling the shared refresh.
 
+- Invariant: yes
 - Implementation: packages/core/src/refresh-lock.ts
 - Caller: packages/codex/src/provider.ts
 - Caller: packages/codex/src/plan.ts

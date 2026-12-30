@@ -22,7 +22,6 @@ classified without returning provider text.
 - Implementation: packages/providers/src/providers.ts
 - Implementation: packages/providers/src/order.ts
 - Implementation: packages/providers/src/index.ts
-- Formal: none (covered by native tests with synthetic credentials)
 - Verify: test chat streams text, reasoning and usage, and sends the token only to the provider
 - Verify: test chat surfaces a provider refusal with its status and redacts an echoed credential
 - Verify: test chat cancels provider stream when consumer stops early
@@ -44,7 +43,6 @@ host tunnel when given one while API keys stay on fetch, and retry one 401 after
 
 - Implementation: packages/providers/src/claude.ts
 - Implementation: packages/providers/src/claude-sign-in.ts
-- Formal: none (covered by native tests; shared refresh is modeled under Single-flight credential refresh)
 - Verify: test completeClaudeSignIn rejects bad pastes, wrong state, expired attempts and upstream failures with fixed text
 - Verify: test claudeTokenRelayFetch posts the same body to the host path and refuses other URLs and unsafe paths
 - Verify: test a 401 from /messages forces one refresh and one retry; a second 401 surfaces
@@ -65,7 +63,6 @@ the Grok CLI endpoint through the host tunnel while API keys stay on api.x.ai.
 
 - Implementation: packages/providers/src/grok-sign-in.ts
 - Implementation: packages/providers/src/xai-responses.ts
-- Formal: none (covered by native tests; shared refresh is modeled under Single-flight credential refresh)
 - Verify: test refreshGrokCredential posts the conformance refresh request with exactly the two form headers
 - Verify: test subscription accessToken never overwrites a credential that changed meanwhile
 - Verify: test grok() sends only the access token, never the encoded record
@@ -85,7 +82,6 @@ inside the stream), map the invalid-key 400 to a 401, reject malformed model ids
 shared vectors for bodies, model lists, streams and images.
 
 - Implementation: packages/providers/src/gemini.ts
-- Formal: none (pure mapping checked against shared vectors)
 - Verify: test Gemini request body: roles, system, search and the key only in a header
 - Verify: test Gemini redacts the key from an error sent inside the stream
 - Verify: test Gemini maps its invalid-key 400 to a 401 the UI reads as auth, for both calls
@@ -104,7 +100,6 @@ tokens from errors, and keep a session-mode OpenRouter credential out of `localS
 
 - Implementation: packages/providers/src/huggingface-sign-in.ts
 - Implementation: packages/providers/src/openrouter-sign-in.ts
-- Formal: none (covered by native tests)
 - Verify: test complete() rejects a callback whose state does not match the stored transaction
 - Verify: test Hugging Face OAuth errors redact code and refresh token
 - Verify: test OpenRouter PKCE exchange rejects redirects and redacts code and verifier errors
@@ -122,7 +117,6 @@ runtimes SHALL NOT dispatch even when a bridge is injected, readiness SHALL be r
 dispatch, no credential argument SHALL cross the bridge, and host exceptions SHALL be sanitized.
 
 - Implementation: packages/providers/src/on-device.ts
-- Formal: none (covered by native tests)
 - Verify: test browser and server runtimes cannot dispatch even when a bridge is injected
 - Verify: test bridge readiness is rechecked before each dispatch
 - Verify: test models and events flow through a live bridge without a credential argument

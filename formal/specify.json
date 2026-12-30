@@ -7,7 +7,7 @@
     "allowCoverageRegression": false,
     "waiver": {
       "reason": "AEL 0.3.0 cannot parse Swift or shell. The unsupported sources are the Swift parity code in packages/core/swift, the MLX helper in packages/mlx-local/swift and two build shell scripts; SwiftLint and ShellCheck run on them in CI and their behavior is bound to requirements with native tests.",
-      "reviewedBy": "Claude agent (adoption PR); pending gm2211 review"
+      "reviewedBy": "pending: gm2211"
     }
   },
   "policy": "strict",
@@ -37,5 +37,10 @@
   },
   "gate": {
     "pushRecords": true
+  },
+  "waivers": {
+    "approvers": [
+      "gm2211"
+    ]
   }
 }
