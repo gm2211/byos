@@ -22,6 +22,7 @@ jobs:
         with:
           name: reports-node
           path: reports/
+          overwrite: true
   swift-tests:
     runs-on: macos-26
     steps:
@@ -36,6 +37,7 @@ jobs:
         with:
           name: reports-swift
           path: reports/
+          overwrite: true
   test-reports:
     needs: [node-tests, swift-tests]
     if: always()
@@ -45,6 +47,8 @@ jobs:
         with:
           name: test-reports
           pattern: reports-*
+          # A rerun of a failed or cancelled test job merges again into the same name.
+          overwrite: true
   formal:
     needs: test-reports
     # contents: write lets the reusable workflow's separate `records` job (which runs no project code)
