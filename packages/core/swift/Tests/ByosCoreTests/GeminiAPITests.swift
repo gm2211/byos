@@ -191,6 +191,7 @@ final class GeminiAPITests: XCTestCase {
         XCTAssertEqual(buffer.finish(), [])
     }
 
+    #if canImport(Darwin)
     func testTheKeyFitsATokenStore() {
         let tokens = GeminiClient.tokens(forKey: "  synthetic-gemini-key-123\n")
         XCTAssertEqual(tokens.accessToken, "synthetic-gemini-key-123")
@@ -198,10 +199,12 @@ final class GeminiAPITests: XCTestCase {
         let store = MemoryTokenStore(tokens)
         XCTAssertEqual(store.load()?.accessToken, "synthetic-gemini-key-123")
     }
+    #endif
 }
 
 // MARK: - The client, against a stub
 
+#if canImport(Darwin)
 /// Answers every request from `handler`; nothing leaves the process.
 final class GeminiStubProtocol: URLProtocol {
     enum Reply {
@@ -506,3 +509,4 @@ final class GeminiClientTests: XCTestCase {
         }
     }
 }
+#endif

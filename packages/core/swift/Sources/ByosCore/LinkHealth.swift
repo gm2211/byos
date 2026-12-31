@@ -166,7 +166,7 @@ public enum OfflineFallback {
     private static func matches(_ error: Error, _ codes: Set<URLError.Code>) -> Bool {
         if let urlError = error as? URLError { return codes.contains(urlError.code) }
         let nsError = error as NSError
-        if nsError.domain == NSURLErrorDomain { return codes.contains(URLError.Code(rawValue: nsError.code)) }
+        if nsError.domain == NSURLErrorDomain { return codes.contains { $0.rawValue == nsError.code } }
         if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? Error { return matches(underlying, codes) }
         return false
     }

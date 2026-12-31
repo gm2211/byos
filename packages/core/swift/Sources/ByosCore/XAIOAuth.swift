@@ -66,8 +66,17 @@ public enum XAIOAuth {
         return text
     }
 
+    /// JSONSerialization turns true and false into NSNumber too.
+    private static func isJSONBoolean(_ number: NSNumber) -> Bool {
+        #if canImport(Darwin)
+        CFGetTypeID(number) == CFBooleanGetTypeID()
+        #else
+        String(cString: number.objCType) == "c"
+        #endif
+    }
+
     static func seconds(_ value: Any?) -> TimeInterval? {
-        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        guard let number = value as? NSNumber, !isJSONBoolean(number) else { return nil }
         let seconds = number.doubleValue
         return seconds.isFinite && seconds > 0 ? seconds : nil
     }

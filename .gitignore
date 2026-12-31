@@ -5,3 +5,4 @@ target/
 reports/
 .specify/
 _apalache-out/
+packages/core/swift/Package.resolved
